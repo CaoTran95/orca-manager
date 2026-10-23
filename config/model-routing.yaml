@@ -1,0 +1,27 @@
+# Định tuyến model/worker theo vai trò. Tách khỏi logic điều phối: đổi ở đây, không sửa script.
+# - Dùng alias (sonnet/haiku), không cố định số phiên bản. Hiệu lực thật phải đọc launch.effective
+#   trong receipt worker-start (đã xác minh sonnet+high ngày 2026-10-23; haiku và effort khác chưa kiểm).
+# - model/effort null = kế thừa cấu hình của agent (Cursor, Codex).
+# - Không dùng Opus mặc định: policy.forbid_models; override cần reason + approved_by.
+# Chỉ sửa file này tại Orca Manager/main.
+version: 1
+defaults:
+  project_director:  {agent: claude, model: sonnet, effort: high, managed_by: user}
+  department_lead:   {agent: claude, model: sonnet, effort: high}
+  technical_advisor: {agent: claude, model: sonnet, effort: high}
+  verifier:          {agent: claude, model: sonnet, effort: high}
+  reporting_worker:  {agent: claude, model: haiku,  effort: low}
+workers:
+  rotation: [cursor, codex]        # xen kẽ: #1 cursor, #2 codex, #3 cursor... (AGENTS.md mục 5)
+  catalog:
+    cursor:   {dispatchable: true,  model: null, effort: null}
+    codex:    {dispatchable: true,  model: null, effort: {implement: medium, review: high, security: high}}
+    freebuff: {dispatchable: false, when: [user_requested, primary_unavailable]}   # không có trong --agent của Orca
+  fallback_chain: [cursor, codex, freebuff]
+overrides: []
+# Mẫu override (phải có reason và approved_by):
+#  - {scope: {department: android-app}, role: worker, agent: codex, reason: "...", approved_by: user}
+policy:
+  forbid_models: [opus]
+  verify_effective_launch: true     # ghi launch.requested và launch.effective vào task record
+  valid_efforts: [low, medium, high, xhigh, max]

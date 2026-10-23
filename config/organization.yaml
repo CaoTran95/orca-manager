@@ -1,0 +1,18 @@
+# Mô hình tổ chức: vai trò, độ sâu điều phối, từ vựng trạng thái. Chi tiết: docs/reorganization/organization-model.md
+# Chỉ sửa file này tại Orca Manager/main.
+version: 1
+headquarters: {id: headquarters, repo: orca-manager}
+orchestration:
+  max_depth: 2                # Nested worker depth của Orca (cài trong app; đã quan sát giới hạn thật 2026-10-23)
+roles:
+  hq_operator:       {depth: 0, model_role: null,              spawned_by: user,             may_edit_source: false}
+  project_director:  {depth: 0, model_role: project_director,  spawned_by: user,             may_edit_source: false, may_approve: false}
+  department_lead:   {depth: 1, model_role: department_lead,   spawned_by: project_director, may_edit_source: false, may_approve: false, may_dispatch_workers: true}
+  technical_advisor: {depth: 1, model_role: technical_advisor, spawned_by: project_director, may_edit_source: false, may_approve: false}
+  verifier:          {depth: 1, model_role: verifier,          spawned_by: project_director, may_edit_source: false, may_approve: false}
+  worker:            {depth: 2, model_role: null,              spawned_by: department_lead,  may_edit_source: true,  may_approve: false}
+  reporting_worker:  {depth: 1, model_role: reporting_worker,  spawned_by: project_director, may_edit_source: false, may_approve: false}
+signoff_levels: [worker_result, lead_confirmed, verifier, owner]   # bốn mức không thay thế nhau
+project_states: [INTAKE, PLANNING, PLAN_REVIEW, APPROVED, IMPLEMENTING, DEPT_REVIEW, VERIFYING, ACCEPTANCE, DONE, BLOCKED, PAUSED, CANCELLED, FAILED]
+task_states: [TODO, READY, IN_PROGRESS, REVIEW, DONE, BLOCKED, FAILED, WAITING_APPROVAL]
+approval_gates: [plan, change, acceptance]

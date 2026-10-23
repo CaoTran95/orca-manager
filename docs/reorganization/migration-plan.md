@@ -40,7 +40,7 @@ Trạng thái: **DRAFT chờ duyệt**. Không phase nào được bắt đầu 
 - Nghiệm thu: bảng kết quả U1…U8 PASS/FAIL ghi vào task record; nếu U1 FAIL ⇒ dừng, trình phương án (a)(b)(c) trong `orchestration-design.md` §3.
 - Rollback: không có thay đổi Harness; không cần.
 
-## Phase 1 — Organization & department registry
+## Phase 1 — Organization & department registry — **ĐÃ LÀM 2026-10-23** (thêm `scripts/check-org.rb` + `scripts/test-config.sh` thay cho phần "test-config" dự kiến; xem commit Phase 1; tag mốc `reorg/phase-1-start`)
 
 - Phạm vi: định nghĩa tổ chức và phòng dưới dạng cấu hình; chưa đổi hành vi script ngoài việc validate.
 - File: **ADD** `config/organization.yaml`, `config/departments.yaml`, `config/model-routing.yaml`; **REFACTOR** `scripts/check-config.sh` (validate 3 file mới, chặn `opus` mặc định, kiểm repo/skill tham chiếu tồn tại); mở rộng `scripts/test-*.sh` hoặc thêm `scripts/test-config.sh` với fixtures hợp lệ/hỏng.

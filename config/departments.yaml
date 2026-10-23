@@ -1,0 +1,125 @@
+# Danh mục phòng chuyên môn (department). Mỗi repo là một phòng (user chốt 2026-10-23).
+# - id phòng = id repo trong config/repositories.yaml; baseRef/status LẤY Ở ĐÓ (không lặp ở đây).
+# - skills: khóa (repo, id) trong config/skill-registry.yaml (id không duy nhất giữa các repo).
+# - harness_rules: đường dẫn trong repo phòng mà Lead phải đọc. Rỗng = Lead tự khám phá harness của repo.
+# - spec/plan do Lead ghi trong repo phòng theo harness của phòng (vd. speckit); project record chỉ giữ con trỏ.
+# - status: active chỉ khi repo tương ứng `verified`; repo `needs-confirmation` => phòng `needs-confirmation`
+#   (project-dept-add.sh sẽ dừng và hỏi user).
+# - orca-manager (trụ sở) và hermes-agentic (workspace) KHÔNG phải phòng nghiệp vụ.
+# Chỉ sửa file này tại Orca Manager/main (xem AGENTS.md, Harness ownership).
+version: 1
+defaults:
+  spec_plan_process: "Theo harness của phòng (vd. speckit); Harness trung tâm không áp đường dẫn riêng"
+  test_process: "Lệnh test/build bắt buộc theo AGENTS.md/CLAUDE.md của repo phòng"
+  handoff_conditions:
+    - code review xong bởi worker khác loại với worker implement
+    - test/build pass có bằng chứng (lệnh + kết quả thật)
+    - không thay đổi ngoài ownership được giao
+    - Lead xác nhận không tự sửa source
+  allowed_workers: [cursor, codex]
+departments:
+  - id: android-app
+    name: bithumb-fashion-android-app
+    repos: [android-app]
+    scope: "android - bithumb-fashion-android-app (chi tiết theo harness của repo)"
+    harness_rules: [AGENTS.md, CLAUDE.md, .codex/CONVENTION.md, .codex/rules/, .cursor/rules/]
+    skills: [{repo: android-app, id: android-runtime-verification}, {repo: android-app, id: android-intent-security}, {repo: android-app, id: android-permissions-security}, {repo: android-app, id: agp-9-upgrade}, {repo: android-app, id: r8-analyzer}, {repo: android-app, id: testing-setup}]
+    status: active
+  - id: ecommerce-backend
+    name: bidu-ecommerce-backend
+    repos: [ecommerce-backend]
+    scope: "backend - bidu-ecommerce-backend (chi tiết theo harness của repo)"
+    harness_rules: [AGENTS.md, CLAUDE.md, .cursor/rules/]
+    skills: [{repo: ecommerce-backend, id: bidu-workflow}, {repo: ecommerce-backend, id: bidu-debugging}]
+    status: active
+  - id: marketing-backend
+    name: bidu-marketing-backend
+    repos: [marketing-backend]
+    scope: "backend - bidu-marketing-backend (chi tiết theo harness của repo)"
+    harness_rules: [CLAUDE.md]
+    skills: []
+    status: active
+  - id: community-backend
+    name: bithumb-fashion-backend
+    repos: [community-backend]
+    scope: "backend - bithumb-fashion-backend (chi tiết theo harness của repo)"
+    harness_rules: [CLAUDE.md]
+    skills: []
+    status: active
+  - id: commerce-cronjob-backend
+    name: bidu-commerce-cronjob-backend
+    repos: [commerce-cronjob-backend]
+    scope: "backend - bidu-commerce-cronjob-backend (chi tiết theo harness của repo)"
+    harness_rules: []
+    skills: []
+    status: needs-confirmation
+  - id: ai-backend
+    name: bidu-ai-backend
+    repos: [ai-backend]
+    scope: "ai-backend - bidu-ai-backend (chi tiết theo harness của repo)"
+    harness_rules: []
+    skills: []
+    status: active
+  - id: mcp
+    name: bidu-mcp
+    repos: [mcp]
+    scope: "backend - bidu-mcp (chi tiết theo harness của repo)"
+    harness_rules: [AGENTS.md, CLAUDE.md, .cursor/rules/]
+    skills: [{repo: mcp, id: bidu-workflow}, {repo: mcp, id: bidu-debugging}]
+    status: active
+  - id: admin
+    name: bidu-admin
+    repos: [admin]
+    scope: "frontend - bidu-admin (chi tiết theo harness của repo)"
+    harness_rules: [AGENTS.md, CLAUDE.md, .cursor/rules/]
+    skills: [{repo: admin, id: create-page}]
+    status: active
+  - id: webapp
+    name: bidu-ecommerce-webapp
+    repos: [webapp]
+    scope: "frontend - bidu-ecommerce-webapp (chi tiết theo harness của repo)"
+    harness_rules: [AGENTS.md, CLAUDE.md, .cursor/rules/]
+    skills: [{repo: webapp, id: create-page}]
+    status: active
+  - id: hermes-agent
+    name: bidu-hermes-agent
+    repos: [hermes-agent]
+    scope: "ai-agent - bidu-hermes-agent (chi tiết theo harness của repo)"
+    harness_rules: [AGENTS.md, CLAUDE.md]
+    skills: []
+    status: active
+  - id: android-hardware-profile
+    name: Android-Hardware-Profile
+    repos: [android-hardware-profile]
+    scope: "android - Android-Hardware-Profile (chi tiết theo harness của repo)"
+    harness_rules: []
+    skills: []
+    status: active
+  - id: hermes-profile-config
+    name: profile-config
+    repos: [hermes-profile-config]
+    scope: "ai-agent-profiles - profile-config (chi tiết theo harness của repo)"
+    harness_rules: []
+    skills: []
+    status: active
+  - id: hermes-admin-mcp
+    name: bidu-admin-mcp
+    repos: [hermes-admin-mcp]
+    scope: "mcp - bidu-admin-mcp (chi tiết theo harness của repo)"
+    harness_rules: []
+    skills: []
+    status: active
+  - id: hermes-qa-web
+    name: qa-support-web
+    repos: [hermes-qa-web]
+    scope: "frontend - qa-support-web (chi tiết theo harness của repo)"
+    harness_rules: []
+    skills: []
+    status: active
+  - id: rea
+    name: REA
+    repos: [rea]
+    scope: "reverse-engineering - REA (chi tiết theo harness của repo)"
+    harness_rules: []
+    skills: []
+    status: active

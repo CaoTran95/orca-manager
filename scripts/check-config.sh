@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Read-only: kiểm tra YAML, baseRef/status, repo resolve qua Orca, skill path tồn tại,
-# rule lỗi thời (mặc định develop/main) và guard hooks.
+# rule lỗi thời (mặc định develop/main), cấu hình tổ chức (check-org.rb) và guard hooks.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ruby -ryaml -rjson -rdate -e '
@@ -23,6 +23,11 @@ s["skills"].each{|k|
   x=ids[k["repo"]] or (puts "UNKNOWN repo #{k["repo"]}";bad+=1;next)
   base=paths[x["name"]] or next
   ([k["path"]]+(k["also_at"]||[])).each{|p| (puts "MISSING #{k["repo"]}:#{p}";bad+=1) unless File.exist?(File.join(base,p))}}
+# Tổ chức: organization/departments/model-routing (scripts/check-org.rb, chỉ đọc file)
+oc=`ruby scripts/check-org.rb 2>&1`
+oc.lines.reject{|l|l.start_with?("orgcheck:")}.each{|l| puts l.strip}
+bad+=oc.lines.count{|l|l.start_with?("ORG ")}
+(puts "ORG check-org.rb không chạy được";bad+=1) unless $?.exitstatus<=1
 # Ownership registry + xung đột claim giữa các feature (ownership.rb)
 vo=`ruby scripts/ownership.rb validate 2>&1`; puts vo unless vo.empty?
 bad+=vo.lines.count{|l|l.start_with?("OWNERS")}
