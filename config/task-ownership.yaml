@@ -13,7 +13,8 @@
 #   harness_staging:
 #     harness/sync-fix: {reason: "user duyệt 2026-10-22: sửa sync-harness.sh"}
 version: 2
-harness_staging: {}
+harness_staging:
+  harness/project-workspace: {reason: "user duyệt 2026-10-23: reorg Phase 2 (project workspace, guard project/*, project-new.sh)"}
 tasks:
   docs/tasks/2026-10-21-case9-expanded.md:
     owner: orca-manager-task-workflow
