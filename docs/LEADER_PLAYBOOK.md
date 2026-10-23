@@ -36,7 +36,7 @@ Skill vận hành dùng bản chính thức của Orca (`orchestration`, `orca-c
    Không khởi chạy trùng: kiểm tra `orca worktree ps --json` và `orca orchestration worker-list` trước.
    **Xác minh dispatch thật** (chỉ ở EXECUTE): sau khi giao, đối chiếu `orca orchestration worker-list` / `orca terminal list --json` để có worker ID, session/terminal ID, repo, worktree và task khớp với task table; ghi vào task file. Dispatch lỗi => báo lỗi cho user kèm output; Leader không tự chuyển sang coding.
 6. **Theo dõi theo checkpoint** (không đọc log liên tục): khi có `worker_done`/escalation, hoặc khi người dùng yêu cầu. Trạng thái agent lấy bằng `scripts/agent-monitor.sh` (một lần hoặc `--watch 5`), không đọc log và không gọi AI cho mỗi lần refresh. Đọc kết quả giới hạn: `orca orchestration worker-read` / `orca terminal read` với giới hạn nhỏ. Timeout/empty không phải thất bại; không stop/retry khi chưa có bằng chứng tiến trình đã thoát.
-7. **Verify**: xem bên dưới. Chưa đạt -> gửi chỉnh sửa cụ thể (`orchestration send`/`terminal send`) thay vì tự sửa.
+7. **Verify**: xem bên dưới. Chưa đạt -> gửi chỉnh sửa cụ thể bằng `orchestration send` (worker đang chạy có giám sát) hoặc `terminal send` (chỉ khi giao đơn giản không giám sát) thay vì tự sửa.
 8. **Approve & báo cáo**: cập nhật task file, tổng hợp tiến độ/test/blocker/quyết định cần người dùng duyệt.
 
 ## Mô hình điều phối nhiều tầng và giới hạn Orca
@@ -47,6 +47,16 @@ Skill vận hành dùng bản chính thức của Orca (`orchestration`, `orca-c
 - Lỗi `consumer_fenced`: một terminal đang hành động thay cho phiên khác (vd. gọi `worker-start` trên Run do Leader tạo). Mỗi tầng tạo và dùng Run của chính mình (`run-create` rồi `worker-start --run`), không dùng Run của tầng trên.
 - Sau khi đổi cài đặt, kiểm bằng một worker nhỏ (vd. review chỉ đọc) trước khi giao việc lớn.
 - Task chưa có review độc lập thì ở REVIEW, chưa DONE.
+
+### Kỷ luật orchestration (rút từ lần chạy seller-chat-bot, 2026-10-23)
+
+- Đọc ĐẦY ĐỦ `orca skills get orchestration` trước khi dispatch lần đầu; không chỉ grep. Thiếu bước này dẫn tới các lỗi bên dưới.
+- Giao việc: `run-create` rồi `worker-start --spec`, mỗi lần một Task/attempt. Spec có đủ năm mục: đích, thay đổi, ràng buộc, quyền sở hữu, tiêu chí nghiệm thu quan sát được.
+- Mỗi terminal điều phối gắn một Run duy nhất. Không dặn tầng dưới dùng `--run` của tầng trên (gây `consumer_fenced`); tầng dưới tạo Run riêng (cần Nested worker depth đủ).
+- Nhận kết quả: dùng `check --wait` theo vòng lặp chuẩn và ACK delivery sau khi xử lý. Không ack thì Orca phát lại tin cũ (`replayed=True`), tin `worker_done`/`question` mới bị kẹt phía sau và bị bỏ sót. Sau khi nhận `worker_done`, đối chiếu đúng dispatch/task/outcome rồi mới coi là xong.
+- Gửi chỉ dẫn cho worker đang chạy bằng `orchestration send` (hàng đợi bền vững, worker đọc ở điểm kiểm tra); không `terminal send` vào TUI của worker đang làm việc (không theo chuẩn, Orca có thể ghi nhận "takeover").
+- Completion accounting sau `worker_done`: chọn đúng một việc cho worker đó: dùng lại terminal, `worker-retain` hoặc `worker-release`. Kiểm bằng `worker-list --terminal-state reclaimable` (phải về 0). Worker retained do `user_takeover` (user đang dùng phiên chat) thì giữ nguyên, không release.
+- Không tin "xong" của worker: kiểm `git status` và chạy lệnh kiểm tra độc lập; đối chiếu `worker-list` với `scripts/agent-monitor.sh` để chắc worker chạy thật.
 
 ## Delegate → Verify → Correct → Approve
 
