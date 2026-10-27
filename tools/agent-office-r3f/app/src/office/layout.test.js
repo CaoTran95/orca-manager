@@ -1,7 +1,8 @@
 import {describe, expect, it} from "vitest";
+import * as THREE from "three";
 import {BLUEPRINTS} from "../blueprints/index.js";
 import {placeBuilding} from "./layout.js";
-import {buildWorld} from "./world.js";
+import {buildWorld, frameOverview} from "./world.js";
 import {DEMO_LAYOUT, demoPayload} from "../model/demo.js";
 import {findPath, pathHitsObstacle} from "../sim/navmesh.js";
 
@@ -28,6 +29,24 @@ describe("blueprints", () => {
       const overlap = a.ox < b.ox + b.w - 0.02 && b.ox < a.ox + a.w - 0.02 && a.oz < b.oz + b.d - 0.02 && b.oz < a.oz + a.d - 0.02;
       expect(overlap, `${a.id} x ${b.id}`).toBe(false);
     }
+  });
+});
+
+describe("camera", () => {
+  it("overview chứa đủ bốn góc tòa nhà", () => {
+    const {bounds} = placeBuilding(BLUEPRINTS.filter((b) => b.kind !== "zone").map((b) => b.id));
+    const shot = frameOverview(bounds, 32, 16 / 9);
+    const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.4, 2000);
+    camera.position.set(shot.pos[0], shot.pos[1], shot.pos[2]);
+    camera.lookAt(shot.target[0], shot.target[1], shot.target[2]);
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+    for (const [x, z] of [[bounds.minX, bounds.minZ], [bounds.maxX, bounds.minZ], [bounds.maxX, bounds.maxZ], [bounds.minX, bounds.maxZ]]) {
+      const v = new THREE.Vector3(x, 0, z).project(camera);
+      expect(Math.abs(v.x), `${x},${z}`).toBeLessThan(0.92);
+      expect(Math.abs(v.y), `${x},${z}`).toBeLessThan(0.92);
+    }
+    expect(shot.maxDist).toBeGreaterThan(shot.minDist);
   });
 });
 

@@ -117,21 +117,44 @@ export function buildWorld(layout, payload, options = {}) {
   return {model, rooms: placed.rooms, corridors: placed.corridors, bridges: placed.bridges, bounds: placed.bounds, obstacles, nav, ctx, agents, shots};
 }
 
-function shotList(placed, agents) {
-  const b = placed.bounds;
-  const cam = (room, dist) => {
-    if (!room) return null;
-    const c = centroid(room.poly);
-    return {pos: [c.x + dist * 0.55, dist * 1.05, c.z + dist], target: [c.x, 0.7, c.z]};
-  };
-  const by = Object.fromEntries(placed.rooms.map((r) => [r.id, r]));
-  const focus = agents.find((a) => a.state === "working") || agents.find((a) => a.mode === "sit") || agents[0];
-  const dz = b.maxZ - b.minZ;
+/* Camera nhìn từ trên-chéo sao cho cả bbox nằm trong khung (fov dọc, tỉ lệ cửa sổ). */
+export function frameOverview(bounds, fovDeg = 32, aspect = 16 / 9) {
+  const dx = Math.max(4, bounds.maxX - bounds.minX);
+  const dz = Math.max(4, bounds.maxZ - bounds.minZ);
+  const cx = (bounds.minX + bounds.maxX) / 2;
+  const cz = (bounds.minZ + bounds.maxZ) / 2;
+  const vFov = (fovDeg * Math.PI) / 180;
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+  const elev = (50 * Math.PI) / 180;
+  const half = 0.5 * Math.hypot(dx * 1.16, dz * 1.16);
+  const dist = half / Math.sin(Math.min(hFov, vFov) / 2);
   return {
-    overview: {pos: [b.cx + 6, 58, b.cz + Math.max(22, dz * 0.36)], target: [b.cx, 0, b.cz]},
-    room1: cam(by.webapp, 7.2),
-    room2: cam(by["orca-manager"], 8.2),
-    room3: cam(by.pantry || by["ai-backend"], 7),
+    pos: [cx, Math.sin(elev) * dist, cz + Math.cos(elev) * dist],
+    target: [cx, 0.2, cz],
+    minDist: 1.5,
+    maxDist: dist * 2.4,
+  };
+}
+
+function roomShot(room) {
+  if (!room) return null;
+  const c = centroid(room.poly);
+  const dist = Math.max(room.w || 8, room.d || 8) * 0.92 + 1.5;
+  return {pos: [c.x + dist * 0.28, dist * 0.78, c.z + dist * 0.82], target: [c.x, 0.55, c.z]};
+}
+
+function shotList(placed, agents) {
+  const overview = frameOverview(placed.bounds);
+  const byRoom = {};
+  for (const room of placed.rooms) byRoom[room.id] = roomShot(room);
+  const focus = agents.find((a) => a.state === "working") || agents.find((a) => a.mode === "sit") || agents[0];
+  return {
+    overview,
+    byRoom,
+    orbit: {min: overview.minDist, max: overview.maxDist},
+    room1: byRoom.webapp,
+    room2: byRoom["orca-manager"],
+    room3: byRoom.pantry || byRoom["ai-backend"],
     close: focus ? {pos: [focus.x + Math.cos(focus.yaw) * 2.15, 2.15, focus.z - Math.sin(focus.yaw) * 2.15], target: [focus.x, 0.9, focus.z]} : {pos: [0, 2, 4], target: [0, 1, 0]},
   };
 }

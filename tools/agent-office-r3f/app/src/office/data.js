@@ -23,9 +23,14 @@ export function bootOffice() {
   const dataJs = rawJs && !isPlaceholder(String(rawJs)) ? String(rawJs) : "";
   const world = buildWorld(layout, payload);
   const params = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
-  const shot = params.get("shot") || (location.hash.includes("close") ? "close" : "overview");
-  const frozen = location.hash.includes("shot=") || location.hash.includes("close");
-  return {layout, payload, refresh, dataJs, world, shot, frozen, camera: world.shots[shot] || world.shots.overview};
+  const shotName = params.get("shot") || (location.hash.includes("close") ? "close" : "");
+  const roomId = params.get("room");
+  let camera = world.shots.overview;
+  let shot = "overview";
+  if (shotName && world.shots[shotName]) { camera = world.shots[shotName]; shot = shotName; }
+  else if (roomId && world.shots.byRoom[roomId]) { camera = world.shots.byRoom[roomId]; shot = "room"; }
+  const frozen = Boolean(shotName) || location.hash.includes("close");
+  return {layout, payload, refresh, dataJs, world, shot, frozen, camera, orbit: world.shots.orbit};
 }
 
 export function slotSummary(model) {
