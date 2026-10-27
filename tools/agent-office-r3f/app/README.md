@@ -8,7 +8,13 @@ npm install      # lần đầu
 npm run build    # -> dist/index.html (~7.7MB)
 npm run dev      # phát triển
 ```
-Mở `dist/index.html` bằng trình duyệt. `#close` sau URL = góc cận cảnh.
+Mở `dist/index.html` bằng trình duyệt. `#shot=overview|hero|ceo|large|typing|close` hoặc `#room=<id>` chọn góc; có `#shot=` thì thời gian mô phỏng đóng băng.
+
+```bash
+npm run shots      # build + payload cố định + evidence/batch3
+npm run compare    # histogram / độ sáng / mật độ cạnh
+npm run perf       # draw call và fps qua CDP
+```
 
 Phiên bản đã ghim: react 19.3.1, three 0.170.0, @react-three/fiber 9.8.2, @react-three/drei 10.7.9, vite 6.3.5, vite-plugin-singlefile 2.2.0.
 
@@ -23,4 +29,4 @@ Phiên bản đã ghim: react 19.3.1, three 0.170.0, @react-three/fiber 9.8.2, @
 Asset: Kenney Furniture Kit 2.0, Quaternius Animated Man + Ultimate Modular Women (đều CC0; xem `../preview/*/LICENSE*`).
 
 ## Chưa làm
-Nối dữ liệu agent thật, blueprint phòng theo repo, navmesh, phòng CEO tự mở rộng, tối ưu (instancing/LOD), vòng screenshot tự động.
+Tối ưu draw call xuống dưới ngân sách gốc 300 (hiện còn trần 1971). Vòng screenshot: `npm run shots`.

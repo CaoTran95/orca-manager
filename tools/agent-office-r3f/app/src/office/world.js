@@ -153,6 +153,64 @@ function roomShot(room) {
   return {pos: [c.x + dist * 0.28, dist * 0.78, c.z + dist * 0.82], target: [c.x, 0.55, c.z]};
 }
 
+/* Khớp thứ tự pool trong OfficeScene: nam ở chỉ số 1, 4, 7. CEO luôn mẫu nữ (pool[5]). */
+const OUTFIT_POOL = 11;
+const MALE_OUTFIT = new Set([1, 4, 7]);
+export function outfitGender(agent) {
+  if (!agent) return "f";
+  if (agent.role === "ceo") return "f";
+  return MALE_OUTFIT.has(hash(agent.id) % OUTFIT_POOL) ? "m" : "f";
+}
+
+/* Cao, phía trước kính, nhìn xuống cụm bàn (webapp: thảm + cây + hàng ghế). */
+function heroShot(placed) {
+  const room = placed.rooms.find((r) => r.id === "webapp")
+    || placed.rooms.find((r) => (r.usedSeats || []).length)
+    || placed.rooms[0];
+  if (!room) return {pos: [8, 11, -8], target: [8, 0.4, 4]};
+  const seats = room.usedSeats?.length ? room.usedSeats : (room.seats || []);
+  const anchor = seats.length ? seats : [centroid(room.poly)];
+  const cx = anchor.reduce((s, p) => s + p.x, 0) / anchor.length;
+  const cz = anchor.reduce((s, p) => s + p.z, 0) / anchor.length;
+  const frontZ = Math.min(...room.poly.map((p) => p[1]));
+  const leftX = Math.min(...room.poly.map((p) => p[0]));
+  const rightX = Math.max(...room.poly.map((p) => p[0]));
+  const midX = (leftX + rightX) / 2;
+  return {
+    pos: [midX + (rightX - leftX) * 0.62, 18.2, frontZ - 15.5],
+    target: [cx + (rightX - leftX) * 0.45, 0.15, cz + 8.5],
+  };
+}
+
+function typingShot(agents) {
+  const sit = agents.filter((a) => a.mode === "sit");
+  const pool = sit.length >= 2 ? sit : agents;
+  let tight = null, tightD = 1e9, loose = null, looseD = 1e9;
+  for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) {
+    const a = pool[i], b = pool[j];
+    if (outfitGender(a) === outfitGender(b) || a.roomId !== b.roomId) continue;
+    const face = Math.sin(a.yaw) * Math.sin(b.yaw) + Math.cos(a.yaw) * Math.cos(b.yaw);
+    if (face < 0.45) continue;
+    const d = Math.hypot(a.x - b.x, a.z - b.z);
+    if (d < looseD) { looseD = d; loose = [a, b]; }
+    const typing = (a.state === "working" || a.state === "coordinating") && (b.state === "working" || b.state === "coordinating");
+    if (typing && d < 5.5 && d < tightD) { tightD = d; tight = [a, b]; }
+  }
+  const pair = tight || loose;
+  if (!pair) {
+    const a = pool[0];
+    return a ? {pos: [a.x + Math.cos(a.yaw) * 2.4, 1.7, a.z - Math.sin(a.yaw) * 2.4], target: [a.x, 0.95, a.z]} : {pos: [0, 2, 4], target: [0, 1, 0]};
+  }
+  const [a, b] = pair;
+  const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+  const yaw = (a.yaw + b.yaw) / 2;
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  return {
+    pos: [mx + fx * 4.1 - fz * 1.15, 2.45, mz + fz * 4.1 + fx * 1.15],
+    target: [mx, 1.02, mz],
+  };
+}
+
 function shotList(placed, agents) {
   const overview = frameOverview(placed.bounds);
   const byRoom = {};
@@ -160,8 +218,13 @@ function shotList(placed, agents) {
   const focus = agents.find((a) => a.state === "working") || agents.find((a) => a.mode === "sit") || agents[0];
   const directorFocus = agents.filter((a) => a.id.startsWith("dir:"));
   const closeOf = (a) => a ? {pos: [a.x + Math.cos(a.yaw) * 2.15, 2.15, a.z - Math.sin(a.yaw) * 2.15], target: [a.x, 0.9, a.z]} : null;
+  const big = placed.rooms.filter((r) => r.id !== "orca-manager").sort((a, b) => b.w * b.d - a.w * a.d)[0];
   return {
     overview,
+    hero: heroShot(placed),
+    ceo: byRoom["orca-manager"] || overview,
+    large: roomShot(big) || byRoom.meeting || overview,
+    typing: typingShot(agents),
     byRoom,
     orbit: {min: overview.minDist, max: overview.maxDist},
     room1: byRoom.webapp,

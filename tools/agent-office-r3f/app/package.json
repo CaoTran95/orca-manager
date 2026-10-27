@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "perf": "node scripts/perf.mjs",
+    "shots": "node scripts/shots.mjs",
+    "compare": "node scripts/compare-shots.mjs",
     "catalog": "node scripts/build-catalog.mjs",
     "check:assets": "node scripts/build-catalog.mjs --check",
     "test": "vitest run"

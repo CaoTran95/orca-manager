@@ -1,7 +1,8 @@
 import {createRoot} from "react-dom/client";
-import {Suspense, useLayoutEffect, useRef} from "react";
+import {Suspense, useEffect, useLayoutEffect, useRef} from "react";
 import {Canvas, useThree} from "@react-three/fiber";
 import {OrbitControls} from "@react-three/drei";
+import * as THREE from "three";
 import OfficeScene from "./office/OfficeScene.jsx";
 import {bootOffice} from "./office/data.js";
 
@@ -22,7 +23,7 @@ function Sun({bounds}) {
     scene.add(l.target);
     return () => scene.remove(l.target);
   }, [scene, cx, cz]);
-  return <directionalLight ref={light} position={[cx - half * 0.45, half, cz + half * 0.35]} intensity={2.05} color={0xfff1dc} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-half} shadow-camera-right={half} shadow-camera-top={half} shadow-camera-bottom={-half} shadow-camera-near={2} shadow-camera-far={half * 6} shadow-bias={-0.002} shadow-normalBias={0.16}/>;
+  return <directionalLight ref={light} position={[cx - half * 0.55, half * 0.92, cz + half * 0.28]} intensity={1.88} color={0xfff3e2} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-half} shadow-camera-right={half} shadow-camera-top={half} shadow-camera-bottom={-half} shadow-camera-near={2} shadow-camera-far={half * 6} shadow-bias={-0.0016} shadow-normalBias={0.2}/>;
 }
 if (boot.refresh > 0 && boot.dataJs) {
   setInterval(() => {
@@ -36,10 +37,33 @@ if (boot.refresh > 0 && boot.dataJs) {
     document.head.appendChild(el);
   }, boot.refresh * 1000);
 }
+function ShotBridge() {
+  const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls);
+  useEffect(() => {
+    window.__frameShot = (name) => {
+      const shot = boot.world.shots[name];
+      if (!shot?.pos || !shot?.target) return false;
+      camera.position.set(shot.pos[0], shot.pos[1], shot.pos[2]);
+      camera.lookAt(shot.target[0], shot.target[1], shot.target[2]);
+      if (controls?.target) {
+        const damp = controls.enableDamping;
+        controls.enableDamping = false;
+        controls.target.set(shot.target[0], shot.target[1], shot.target[2]);
+        controls.update();
+        controls.enableDamping = damp;
+      }
+      return true;
+    };
+    return () => { delete window.__frameShot; };
+  }, [camera, controls]);
+  return null;
+}
 function App() {
   const orbit = boot.orbit || {min: 8, max: 400};
-  return <Canvas shadows dpr={[1, 1.5]} camera={{fov: 32, near: 0.4, far: 1400, position: cam.pos}} gl={{antialias: true, powerPreference: "high-performance"}} onCreated={({camera, gl}) => {
+  return <Canvas shadows dpr={[1, 1.5]} camera={{fov: 32, near: 0.4, far: 1400, position: cam.pos}} gl={{antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.02}} onCreated={({camera, gl}) => {
     camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
     let frames = 0, started = performance.now(), previous = started, frameTimes = [];
     const update = () => {
       const now = performance.now(), elapsed = Math.max(0.001, now - started), frameTime = now - previous; previous = now;
@@ -52,13 +76,14 @@ function App() {
     };
     requestAnimationFrame(update);
   }}>
-    <color attach="background" args={[0xcfdde9]}/>
-    <fog attach="fog" args={[0xd3e0ec, 120, 380]}/>
-    <hemisphereLight args={[0xffffff, 0xb9b2a6, 1.05]}/>
+    <color attach="background" args={[0xd4dee8]}/>
+    <fog attach="fog" args={[0xd5e0ea, 210, 520]}/>
+    <hemisphereLight args={[0xf7f8f6, 0x8a8176, 0.78]}/>
     <Sun bounds={boot.world.bounds}/>
-    <directionalLight position={[30, 24, -20]} intensity={0.45} color={0xdce8ff}/>
+    <directionalLight position={[30, 24, -20]} intensity={0.24} color={0xd5e2f4}/>
     <Suspense fallback={null}><OfficeScene boot={boot}/></Suspense>
-    <OrbitControls target={cam.target} enableDamping minDistance={orbit.min} maxDistance={orbit.max} minPolarAngle={0.18} maxPolarAngle={Math.PI * 0.47}/>
+    <OrbitControls makeDefault target={cam.target} enableDamping minDistance={orbit.min} maxDistance={orbit.max} minPolarAngle={0.18} maxPolarAngle={Math.PI * 0.47}/>
+    <ShotBridge/>
   </Canvas>;
 }
 createRoot(document.getElementById("root")).render(<App/>);

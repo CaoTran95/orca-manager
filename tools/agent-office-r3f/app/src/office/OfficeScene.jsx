@@ -66,6 +66,7 @@ export default function OfficeScene({boot}) {
   const pool = useMemo(() => {
     if (!T) return null;
     const {W, M: Mn} = T;
+    /* Nam ở chỉ số 1, 4, 7 — world.js outfitGender dùng cùng bảng này cho #shot=typing. */
     return [W.navy, Mn.white, W.grey, W.beige, Mn.blue, W.black, W.blouse, Mn.pink, W.dress, W.walkA, W.walkB];
   }, [T]);
   return <group>

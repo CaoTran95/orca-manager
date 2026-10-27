@@ -4,8 +4,8 @@ import * as THREE from "three";
 import {mergeGeometries} from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {PI,rnd,canvasTex,M} from "../lib/util.js";
 
-export const white=M(0xf3f1ec,0.6),wood=M(0xc99a62,0.55),darkMetal=M(0x2b2e33,0.5,0.6),frame=M(0xeceff1,0.45,0.2),mullion=M(0x34373d,0.5,0.6);
-const glass=new THREE.MeshStandardMaterial({color:0xbfe0f5,roughness:0.05,metalness:0.2,transparent:true,opacity:0.14,depthWrite:false});
+export const white=M(0xf4f2ec,0.62),wood=M(0xc9a06a,0.55),darkMetal=M(0x1a1c20,0.48,0.35),frame=M(0xf7f8f6,0.4,0.12),mullion=M(0x14161a,0.45,0.4);
+const glass=new THREE.MeshStandardMaterial({color:0xc5d4e2,roughness:0.08,metalness:0.12,transparent:true,opacity:0.2,depthWrite:false});
 export const PLATE=[[-18,-6],[-10,-14],[13,-14],[20,-6],[20,8],[10,15],[-12,15],[-18,7]];
 
 export const Box=({s,p,r=0,m,cast=false,receive=true})=>(
@@ -39,7 +39,7 @@ export function Seg({a,b,h=2.8,thick=0.12,glassWall=false,gap,mat=white,frameMat
         <Box s={[l,sillH,thick]} p={[c,sillH/2,0]} m={mat}/>
         <Box s={[l,h-sillH,0.035]} p={[c,sillH+(h-sillH)/2,0]} m={glass} cast={false}/>
         <Box s={[l,0.07,thick]} p={[c,h,0]} m={frameMat}/>
-        {Array.from({length:n+1},(_,k)=><Box key={k} s={[0.06,h,0.1]} p={[p0+l*k/n,h/2,0]} m={mull} cast={false}/>)}
+        {Array.from({length:n+1},(_,k)=><Box key={k} s={[0.08,h,0.12]} p={[p0+l*k/n,h/2,0]} m={mull} cast={false}/>)}
       </group>;})}
     {gap&&<group position={[-L/2+gap.t*L-gap.w/2,0,0]} rotation-y={-1.25}><Box s={[gap.w-0.04,2.1,0.05]} p={[gap.w/2,1.05,0]} m={wood}/></group>}
   </group>;}
@@ -83,9 +83,9 @@ export function Reception({c=[-5,0.2]}){
 function drawFloor(kind){
   return (g,w,h)=>{
     if(kind==="wood"){
-      g.fillStyle="#d2ae74";g.fillRect(0,0,w,h);
+      g.fillStyle="#d4cfc4";g.fillRect(0,0,w,h);
       for(let i=0;i<700;i++){
-        g.fillStyle=`rgba(${90+Math.floor(rnd(i)*50)},${60+Math.floor(rnd(i+4)*40)},28,${0.05+rnd(i+8)*0.08})`;
+        g.fillStyle=`rgba(${70+Math.floor(rnd(i)*40)},${62+Math.floor(rnd(i+4)*30)},48,${0.04+rnd(i+8)*0.06})`;
         g.fillRect((rnd(i*3)*(w-4)), (rnd(i*5)*(h-3)), 2+rnd(i+2)*4, 2);
       }
       return;
@@ -95,10 +95,11 @@ function drawFloor(kind){
       g.strokeStyle=kind==="marble"?"rgba(150,140,130,.55)":"rgba(120,118,112,.7)";g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);
       return;
     }
-    const base=kind==="carpet"?"#5e636a":kind==="corridor"?"#d4d1ca":kind==="terrace"?"#ddd8d0":"#cfd1d2";
+    const base=kind==="rug"?"#3e444c":kind==="carpet"?"#d7d8d4":kind==="corridor"?"#ddd9d0":kind==="terrace"?"#e6e1d8":"#d9dad6";
     g.fillStyle=base;g.fillRect(0,0,w,h);
-    const specks=kind==="carpet"?2200:900;
-    for(let i=0;i<specks;i++){g.fillStyle=`rgba(${rnd(i+kind.length)>0.5?"255,255,255":"20,20,24"},${kind==="carpet"?0.09:0.05})`;g.fillRect(rnd(i*3)*w,rnd(i*7)*h,2,2);}
+    const specks=kind==="rug"||kind==="carpet"?2200:900;
+    const speck=kind==="rug"?0.1:0.05;
+    for(let i=0;i<specks;i++){g.fillStyle=`rgba(${rnd(i+kind.length)>0.5?"255,255,255":"20,20,24"},${speck})`;g.fillRect(rnd(i*3)*w,rnd(i*7)*h,2,2);}
   };
 }
 const floorCache=new Map();
@@ -106,9 +107,9 @@ export function floorMaterial(kind){
   if(floorCache.has(kind))return floorCache.get(kind);
   const map=canvasTex(256,256,drawFloor(kind),1);
   map.generateMipmaps=true;map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter;map.anisotropy=8;
-  const under=kind==="concrete"||kind==="terrace"?4:kind==="corridor"?1:-3;
+  const under=kind==="rug"?-8:kind==="concrete"||kind==="terrace"?4:kind==="corridor"?1:-3;
   const mat=new THREE.MeshStandardMaterial({
-    map,color:0xffffff,roughness:kind==="wood"?0.58:0.94,metalness:0,
+    map,color:0xffffff,roughness:kind==="wood"?0.62:kind==="rug"?0.96:0.86,metalness:0,
     polygonOffset:true,polygonOffsetFactor:under,polygonOffsetUnits:under,
   });
   floorCache.set(kind,mat);return mat;

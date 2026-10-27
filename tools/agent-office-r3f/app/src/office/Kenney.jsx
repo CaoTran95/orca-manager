@@ -7,7 +7,7 @@ import {KENNEY} from "../assets.js";
 
 export const SK=2;
 const KCOL={chairDesk:{carpet:0x2c2f34,metalMedium:0x55595f},chairRounded:{wood:0x3a3f48},loungeSofa:{carpet:0x8aa08f,wood:0x8a6a48},loungeSofaLong:{carpet:0x8aa08f,wood:0x8a6a48},
-  stoolBar:{carpet:0x5f8a62,wood:0xb98a5a},desk:{wood:0xdcbc90,metal:0x30343a},pottedPlant:{plant:0x3e8a4e,wood:0xc9805a,woodDark:0xa8664a},plantSmall1:{plant:0x3e8a4e,wood:0xc9805a,woodDark:0xa8664a},
+  stoolBar:{carpet:0x5f8a62,wood:0xb98a5a},desk:{wood:0xe4cba2,metal:0x2a2e33},pottedPlant:{plant:0x3f7d49,wood:0xf1ece4,woodDark:0xc4b8a8},plantSmall1:{plant:0x3f7d49,wood:0xf1ece4,woodDark:0xc4b8a8},
   kitchenCabinet:{wood:0xe6e2da,woodDark:0xb98a5a,metal:0xbfc4ca},bookcaseOpen:{wood:0xdcbc90,woodDark:0xb98a5a},tableCoffee:{wood:0xdcbc90}};
 const done=new Set();
 function recolor(name,scene){if(done.has(name))return;done.add(name);const cols=KCOL[name];if(!cols)return;const seen=new Set();

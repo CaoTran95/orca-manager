@@ -48,6 +48,19 @@ describe("camera", () => {
     }
     expect(shot.maxDist).toBeGreaterThan(shot.minDist);
   });
+
+  it("có hero, ceo, phòng lớn và cận cảnh nữ+nam", () => {
+    const world = buildWorld(DEMO_LAYOUT, demoPayload());
+    for (const key of ["overview", "hero", "ceo", "large", "typing"]) {
+      const s = world.shots[key];
+      expect(s?.pos, key).toHaveLength(3);
+      expect(s?.target, key).toHaveLength(3);
+      for (const n of [...s.pos, ...s.target]) expect(Number.isFinite(n), key).toBe(true);
+    }
+    const hero = world.shots.hero;
+    expect(hero.pos[1]).toBeGreaterThan(6);
+    expect(hero.pos[2]).toBeLessThan(hero.target[2]);
+  });
 });
 
 describe("world routes", () => {
