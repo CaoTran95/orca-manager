@@ -2,7 +2,7 @@
 import {useMemo, useRef} from "react";
 import {useFrame} from "@react-three/fiber";
 import * as THREE from "three";
-import {Kenney} from "./Kenney.jsx";
+import {Kenney, KenneyInstances} from "./Kenney.jsx";
 import {Poly, Seg, Box, City, Reception, white, wood, frame, floorMaterial} from "./Architecture.jsx";
 import {centroid} from "./layout.js";
 
@@ -35,13 +35,7 @@ function Glow({agent, x, z}) {
 function Seat({seat, agent}) {
   const f = seat.furn;
   if (!f) return null;
-  return <group>
-    <Kenney name="desk" x={f.desk.x} z={f.desk.z} rot={f.desk.yaw}/>
-    <Kenney name="computerScreen" x={f.screen.x} z={f.screen.z} rot={f.screen.yaw} y={0.76}/>
-    <Kenney name="computerKeyboard" x={f.keyboard.x} z={f.keyboard.z} rot={f.keyboard.yaw} y={0.76}/>
-    <Kenney name="chairDesk" x={seat.x} z={seat.z} rot={seat.yaw}/>
-    {agent && <Glow agent={agent} x={f.screen.x} z={f.screen.z}/>}
-  </group>;
+  return agent ? <Glow agent={agent} x={f.screen.x} z={f.screen.z}/> : null;
 }
 
 function Label({text, x, z}) {
@@ -73,6 +67,7 @@ export default function BuildingView({world}) {
   }, [world]);
   const agents = world.agents;
   const byId = Object.fromEntries(agents.map((a) => [a.id, a]));
+  const furniture = useMemo(() => { const out={desk:[],computerScreen:[],computerKeyboard:[],chairDesk:[]}; for(const room of world.rooms) for(const seat of room.usedSeats||[]){const f=seat.furn;if(!f)continue;out.desk.push({...f.desk,s:1});out.computerScreen.push({...f.screen,y:0.76,s:1});out.computerKeyboard.push({...f.keyboard,y:0.76,s:1});out.chairDesk.push({x:seat.x,z:seat.z,rot:seat.yaw,s:1});} return out; },[world]);
   return <group>
     <City hole={hole}/>
     <Floor pts={terrace} kind="terrace" top={TERRACE_TOP}/>
@@ -105,5 +100,6 @@ export default function BuildingView({world}) {
         {room.usedSeats.map((seat) => <Seat key={seat.role} seat={seat} agent={byId[seat.agentId]}/>)}
       </group>;
     })}
+    {Object.entries(furniture).map(([name,items])=><KenneyInstances key={name} name={name} items={items}/>)}
   </group>;
 }
