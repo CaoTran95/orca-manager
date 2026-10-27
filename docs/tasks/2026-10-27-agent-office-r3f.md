@@ -28,8 +28,8 @@ Chỉ sửa `tools/` và tài liệu của Orca Manager. Không đụng worktree
 | T2 | orca-manager | main | local shell | T1 | REVIEW | `tools/agent-office-r3f/app`: Vite 6 + R3F 9.8.2 + drei 10.7.9, `npm run build` ra `dist/index.html` 7.7MB (gzip 1.9MB) mở được từ file://, chụp Chrome headless (Metal) cho cảnh giống preview; chưa ghép vào `office.py` | |
 | T3 | orca-manager | harness/agent-office-r3f | cursor | T1 | REVIEW | `npm run check:assets`: 30 GLB, mọi license CC0; `src/assets/catalog.json` + `assets.js` sinh từ catalog | |
 | T4 | orca-manager | harness/agent-office-r3f | cursor | T2, T3 | REVIEW | Đợt 1 + vòng sửa 1: 21 blueprint, navmesh seed mọi phòng (13 test), camera cả tòa, `#room=`. CEO slot theo directors là T5 | |
-| T5 | orca-manager | main | local shell | T4 | TODO | Phòng CEO mở rộng slot theo dữ liệu `directors` | |
-| T6 | orca-manager | main | local shell | T4 | TODO | Tối ưu: instancing, LOD, ngân sách draw call/tam giác | |
+| T5 | orca-manager | harness/agent-office-r3f | worker Codex | T4 | REVIEW | `fb13dd5`: CEO workstation động 0..16, layout/navmesh rebuild theo `directors`, 19 test pass | |
+| T6 | orca-manager | harness/agent-office-r3f | worker Codex | T4 | REVIEW | `361ef46`: renderer telemetry + `npm run perf`; đo thật nhưng chưa đạt ngân sách, ghi rõ blocker/điểm nghẽn | |
 | T7 | orca-manager | main | local shell | T4 | TODO | Vòng screenshot (shot list, seed cố định, so sánh ảnh tham chiếu) | |
 
 Status: TODO, READY, IN_PROGRESS, REVIEW, DONE, BLOCKED, FAILED, WAITING_APPROVAL.
