@@ -3,15 +3,16 @@ import {useMemo, useRef} from "react";
 import {useFrame} from "@react-three/fiber";
 import * as THREE from "three";
 import {Kenney} from "./Kenney.jsx";
-import {Poly, Seg, Box, City, Reception, white, wood} from "./Architecture.jsx";
-import {M} from "../lib/util.js";
+import {Poly, Seg, Box, City, Reception, white, wood, frame, floorMaterial} from "./Architecture.jsx";
 import {centroid} from "./layout.js";
 
-const FLOOR = {carpet: 0x5e636a, wood: 0xc9a36a, tile: 0xd5d3cc, marble: 0xe7e3da};
+const ROOM_TOP = 0.02, CORRIDOR_TOP = -0.015, PODIUM_TOP = -0.05, TERRACE_TOP = -0.16;
+const SOLID_SILL = 1.15;
 
-function Floor({pts, color, rough}) {
-  const mat = useMemo(() => M(color, rough), [color, rough]);
-  return <Poly pts={pts} depth={0.045} y={-0.045} mat={mat}/>;
+function Floor({pts, kind, top}) {
+  const mat = floorMaterial(kind);
+  const depth = 0.05;
+  return <Poly pts={pts} depth={depth} y={top - depth} mat={mat} uvScale={1}/>;
 }
 
 function Glow({agent, x, z}) {
@@ -57,34 +58,43 @@ function Label({text, x, z}) {
   </mesh>;
 }
 
-function campus(b) {
-  const x0 = b.minX - 1.5, z0 = b.minZ - 1.5, x1 = b.maxX + 1.5, z1 = b.maxZ + 1.5, k = 4.2;
+function campus(b, pad, k) {
+  const x0 = b.minX - pad, z0 = b.minZ - pad, x1 = b.maxX + pad, z1 = b.maxZ + pad;
   return [[x0 + k, z0], [x1 - k, z0], [x1, z0 + k], [x1, z1 - k], [x1 - k, z1], [x0 + k, z1], [x0, z1 - k], [x0, z0 + k]];
 }
 
 export default function BuildingView({world}) {
-  const plate = useMemo(() => campus(world.bounds), [world]);
-  const plateMat = useMemo(() => M(0xb7bbbe, 0.72), []);
+  const plate = useMemo(() => campus(world.bounds, 1.6, 4.2), [world]);
+  const terrace = useMemo(() => campus(world.bounds, 4.8, 6), [world]);
+  const corridors = useMemo(() => world.corridors.map((c) => [[c.minX, c.minZ], [c.maxX, c.minZ], [c.maxX, c.maxZ], [c.minX, c.maxZ]]), [world]);
+  const hole = useMemo(() => {
+    const b = world.bounds;
+    return {minX: b.minX - 12, maxX: b.maxX + 12, minZ: b.minZ - 12, maxZ: b.maxZ + 12};
+  }, [world]);
   const agents = world.agents;
   const byId = Object.fromEntries(agents.map((a) => [a.id, a]));
   return <group>
-    <City span={170}/>
-    <Floor pts={plate} color={0xb7bbbe} rough={0.75}/>
-    <Poly pts={plate} depth={0.4} y={-0.5} mat={plateMat}/>
+    <City hole={hole}/>
+    <Floor pts={terrace} kind="terrace" top={TERRACE_TOP}/>
+    <Floor pts={plate} kind="concrete" top={PODIUM_TOP}/>
     {plate.map((a, i) => {
       const b = plate[(i + 1) % plate.length];
-      return <Seg key={"shell" + i} a={a} b={b} h={3.4} thick={0.16} glassWall gap={i === 0 ? {t: 0.5, w: 2.2} : undefined}/>;
+      const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+      return <group key={"shell" + i}>
+        <Seg a={a} b={b} h={3.25} thick={0.16} glassWall gap={i === 0 ? {t: 0.5, w: 2.2} : undefined}/>
+        <Box s={[L + 0.25, 0.28, 0.5]} p={[(a[0] + b[0]) / 2, 3.4, (a[1] + b[1]) / 2]} r={-Math.atan2(dz, dx)} m={frame}/>
+      </group>;
     })}
-    {world.corridors.map((c, i) => <Floor key={"c" + i} pts={[[c.minX, c.minZ], [c.maxX, c.minZ], [c.maxX, c.maxZ], [c.minX, c.maxZ]]} color={0xc8c6c0} rough={0.9}/>)}
+    {corridors.map((pts, i) => <Floor key={"c" + i} pts={pts} kind="corridor" top={CORRIDOR_TOP}/>)}
     {world.rooms.map((room) => {
-      const col = FLOOR[room.materials.floor] || 0xcfcfcf;
+      const solid = room.materials.wall === "solid";
       const c = centroid(room.poly);
       return <group key={room.id}>
-        <Floor pts={room.poly} color={col} rough={room.materials.floor === "wood" ? 0.55 : 0.94}/>
+        <Floor pts={room.poly} kind={room.materials.floor || "carpet"} top={ROOM_TOP}/>
         {room.poly.map((a, i) => {
           const b = room.poly[(i + 1) % room.poly.length];
           const door = room.door && room.door.i === i;
-          return <Seg key={i} a={a} b={b} h={room.mezzanine ? 3.45 : 2.7} glassWall={room.materials.wall === "glass"} gap={door ? {t: 0.5, w: 1.2} : undefined} mat={room.materials.wall === "solid" ? wood : white}/>;
+          return <Seg key={i} a={a} b={b} h={room.mezzanine ? 3.35 : 2.45} glassWall sill={solid ? SOLID_SILL : 0.5} gap={door ? {t: 0.5, w: 1.2} : undefined} mat={solid ? wood : white}/>;
         })}
         {room.mezzanine && <Poly pts={room.mezzanine.poly} depth={0.1} y={room.mezzanine.y} mat={wood}/>}
         {room.lights.map((light, i) => <pointLight key={i} position={[c.x, light.height || 2.7, c.z]} color={light.color} intensity={light.intensity} distance={16} decay={2}/>)}

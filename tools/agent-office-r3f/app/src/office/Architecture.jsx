@@ -11,22 +11,32 @@ export const Box=({s,p,r=0,m,cast=true,receive=true})=>(
   <mesh position={p} rotation-y={r} castShadow={cast} receiveShadow={receive} material={m}><boxGeometry args={s}/></mesh>);
 
 const shapeOf=pts=>{const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],-p[1]):s.moveTo(p[0],-p[1]));s.closePath();return s;};
-export function Poly({pts,depth,y=0,mat,cast=false}){
-  const geo=useMemo(()=>{const g=new THREE.ExtrudeGeometry(shapeOf(pts),{depth,bevelEnabled:false});g.rotateX(-PI/2);return g;},[pts,depth]);
+export function Poly({pts,depth,y=0,mat,cast=false,uvScale=0}){
+  const geo=useMemo(()=>{
+    const g=new THREE.ExtrudeGeometry(shapeOf(pts),{depth,bevelEnabled:false});
+    g.rotateX(-PI/2);
+    if(uvScale>0){
+      const pos=g.attributes.position,uv=g.attributes.uv;
+      for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)*uvScale,pos.getZ(i)*uvScale);
+      uv.needsUpdate=true;
+    }
+    return g;
+  },[pts,depth,uvScale]);
   return <mesh geometry={geo} position-y={y} material={mat} castShadow={cast} receiveShadow/>;}
 const offsetPoly=(pts,d)=>{const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cz=pts.reduce((a,p)=>a+p[1],0)/pts.length;return pts.map(p=>{const dx=p[0]-cx,dz=p[1]-cz,L=Math.hypot(dx,dz);return[p[0]+dx/L*d,p[1]+dz/L*d];});};
 
 /* đoạn tường: đặc hoặc kính (sill + kính + khung + cột), có thể có ô cửa với cánh cửa gỗ mở */
-export function Seg({a,b,h=2.8,thick=0.12,glassWall=false,gap,mat=white,frameMat=frame,mull=darkMetal}){
+export function Seg({a,b,h=2.8,thick=0.12,glassWall=false,gap,mat=white,frameMat=frame,mull=darkMetal,sill=0.5}){
   const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);
   const pieces=gap?[[-L/2,-L/2+gap.t*L-gap.w/2],[-L/2+gap.t*L+gap.w/2,L/2]]:[[-L/2,L/2]];
+  const sillH=Math.min(Math.max(0.2,sill),h-0.35);
   return <group position={[(a[0]+b[0])/2,0,(a[1]+b[1])/2]} rotation-y={-Math.atan2(dz,dx)}>
     {pieces.map(([p0,p1],i)=>{const l=p1-p0;if(l<0.05)return null;const c=(p0+p1)/2;
-      if(!glassWall)return <Box key={i} s={[l,h,thick]} p={[c,h/2,0]} m={mat}/>;
+      if(!glassWall)return <Box key={i} s={[l,Math.min(h,1.2),thick]} p={[c,Math.min(h,1.2)/2,0]} m={mat}/>;
       const n=Math.max(1,Math.round(l/1.6));
       return <group key={i}>
-        <Box s={[l,0.5,thick]} p={[c,0.25,0]} m={mat}/>
-        <Box s={[l,h-0.5,0.035]} p={[c,0.5+(h-0.5)/2,0]} m={glass} cast={false}/>
+        <Box s={[l,sillH,thick]} p={[c,sillH/2,0]} m={mat}/>
+        <Box s={[l,h-sillH,0.035]} p={[c,sillH+(h-sillH)/2,0]} m={glass} cast={false}/>
         <Box s={[l,0.07,thick]} p={[c,h,0]} m={frameMat}/>
         {Array.from({length:n+1},(_,k)=><Box key={k} s={[0.06,h,0.1]} p={[p0+l*k/n,h/2,0]} m={mull} cast={false}/>)}
       </group>;})}
@@ -69,15 +79,55 @@ export function Reception({c=[-5,0.2]}){
   </group>;}
 
 /* nền thành phố: tòa nhà có cửa sổ, ngầm trong sương */
-export function City({span=34}){
+function drawFloor(kind){
+  return (g,w,h)=>{
+    if(kind==="wood"){
+      g.fillStyle="#d2ae74";g.fillRect(0,0,w,h);
+      for(let i=0;i<700;i++){
+        g.fillStyle=`rgba(${90+Math.floor(rnd(i)*50)},${60+Math.floor(rnd(i+4)*40)},28,${0.05+rnd(i+8)*0.08})`;
+        g.fillRect((rnd(i*3)*(w-4)), (rnd(i*5)*(h-3)), 2+rnd(i+2)*4, 2);
+      }
+      return;
+    }
+    if(kind==="tile"||kind==="marble"){
+      g.fillStyle=kind==="marble"?"#e7e3da":"#d5d3cc";g.fillRect(0,0,w,h);
+      g.strokeStyle=kind==="marble"?"rgba(150,140,130,.55)":"rgba(120,118,112,.7)";g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);
+      return;
+    }
+    const base=kind==="carpet"?"#5e636a":kind==="corridor"?"#d4d1ca":kind==="terrace"?"#ddd8d0":"#cfd1d2";
+    g.fillStyle=base;g.fillRect(0,0,w,h);
+    const specks=kind==="carpet"?2200:900;
+    for(let i=0;i<specks;i++){g.fillStyle=`rgba(${rnd(i+kind.length)>0.5?"255,255,255":"20,20,24"},${kind==="carpet"?0.09:0.05})`;g.fillRect(rnd(i*3)*w,rnd(i*7)*h,2,2);}
+  };
+}
+const floorCache=new Map();
+export function floorMaterial(kind){
+  if(floorCache.has(kind))return floorCache.get(kind);
+  const map=canvasTex(256,256,drawFloor(kind),1);
+  map.generateMipmaps=true;map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter;map.anisotropy=8;
+  const under=kind==="concrete"||kind==="terrace"?4:kind==="corridor"?1:-3;
+  const mat=new THREE.MeshStandardMaterial({
+    map,color:0xffffff,roughness:kind==="wood"?0.58:0.94,metalness:0,
+    polygonOffset:true,polygonOffsetFactor:under,polygonOffsetUnits:under,
+  });
+  floorCache.set(kind,mat);return mat;
+}
+
+/* nền thành phố quanh lỗ của tòa nhà: tháp sát sân thượng, chìm trong sương */
+export function City({span=34,hole}){
+  const box=hole||{minX:-span,maxX:span,minZ:-span*0.85,maxZ:span*0.85};
   const winT=useMemo(()=>canvasTex(128,128,(g,w,h)=>{g.fillStyle="#aebfce";g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=rnd(x*7+y*3)>0.25?"#d8e8f5":"#7f93a6";g.fillRect(x*32+4,y*32+5,24,22);}},1),[]);
   const list=useMemo(()=>{const out=[],cols=[0xffffff,0xf1f4f7,0xe2e8ee,0xd5dde5];
-    for(let i=0;i<150;i++){const a=rnd(i*3+1)*PI*2,r=62+rnd(i*5+2)*190,w=9+rnd(i)*20,d=9+rnd(i+9)*20,h=22+rnd(i*7+3)*90,x=Math.cos(a)*r*1.25+1,z=Math.sin(a)*r;
-      if(Math.abs(x)<span&&Math.abs(z)<span*0.85)continue;out.push({x,z,w,d,h,c:cols[i%cols.length]});}return out;},[span]);
-  const mats=useMemo(()=>list.map(b=>{const t=winT.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(b.w/5)),Math.max(1,Math.round(b.h/5)));return new THREE.MeshStandardMaterial({color:b.c,map:t,roughness:0.4,metalness:0.2});}),[list,winT]);
+    const cx=(box.minX+box.maxX)/2,cz=(box.minZ+box.maxZ)/2,r0=Math.hypot(box.maxX-box.minX,box.maxZ-box.minZ)/2+6;
+    for(let i=0;i<160;i++){const a=rnd(i*3+1)*PI*2,r=r0+rnd(i*5+2)*200,w=9+rnd(i)*18,d=9+rnd(i+9)*18,h=16+rnd(i*7+3)*64;
+      const x=cx+Math.cos(a)*r*1.08,z=cz+Math.sin(a)*r;
+      if(x>box.minX&&x<box.maxX&&z>box.minZ&&z<box.maxZ)continue;
+      out.push({x,z,w,d,h,c:cols[i%cols.length]});}return out;},[box.minX,box.maxX,box.minZ,box.maxZ]);
+  const mats=useMemo(()=>list.map(b=>{const t=winT.clone();t.needsUpdate=true;t.generateMipmaps=true;t.anisotropy=8;t.repeat.set(Math.max(1,Math.round(b.w/5)),Math.max(1,Math.round(b.h/5)));return new THREE.MeshStandardMaterial({color:b.c,map:t,roughness:0.4,metalness:0.2});}),[list,winT]);
+  const cx=(box.minX+box.maxX)/2,cz=(box.minZ+box.maxZ)/2,gw=Math.max(900,(box.maxX-box.minX)+520);
   return <group>
-    <mesh rotation-x={-PI/2} position-y={-30}><planeGeometry args={[900,900]}/><meshStandardMaterial color={0x8d9298} roughness={1}/></mesh>
+    <mesh rotation-x={-PI/2} position={[cx,-30,cz]}><planeGeometry args={[gw,gw]}/><meshStandardMaterial color={0xb7c0c8} roughness={1}/></mesh>
     {list.map((b,i)=><mesh key={i} position={[b.x,b.h/2-30,b.z]} material={mats[i]}><boxGeometry args={[b.w,b.h,b.d]}/></mesh>)}
-    <mesh rotation-x={-PI/2} position={[0,-0.6,46]}><planeGeometry args={[500,9]}/><meshStandardMaterial color={0x6f7479} roughness={0.95}/></mesh>
-    <mesh rotation-x={-PI/2} position={[-40,-0.6,0]}><planeGeometry args={[9,500]}/><meshStandardMaterial color={0x6f7479} roughness={0.95}/></mesh>
+    <mesh rotation-x={-PI/2} position={[cx,-0.55,box.maxZ+5]}><planeGeometry args={[box.maxX-box.minX+40,8]}/><meshStandardMaterial color={0x6f7479} roughness={0.95}/></mesh>
+    <mesh rotation-x={-PI/2} position={[box.minX-5,-0.55,cz]}><planeGeometry args={[8,box.maxZ-box.minZ+40]}/><meshStandardMaterial color={0x6f7479} roughness={0.95}/></mesh>
   </group>;}
