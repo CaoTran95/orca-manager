@@ -3,7 +3,7 @@
 - Status: in-progress
 - Feature key: agent-office-r3f
 - Created: 2026-10-27
-- Updated: 2026-10-27
+- Updated: 2026-10-28
 - Owner: AI / user
 
 ## Request
@@ -30,7 +30,7 @@ Chỉ sửa `tools/` và tài liệu của Orca Manager. Không đụng worktree
 | T4 | orca-manager | harness/agent-office-r3f | cursor | T2, T3 | REVIEW | Đợt 1 + vòng sửa 1: 21 blueprint, navmesh seed mọi phòng (13 test), camera cả tòa, `#room=`. CEO slot theo directors là T5 | |
 | T5 | orca-manager | harness/agent-office-r3f | worker Codex | T4 | REVIEW | `fb13dd5`: CEO workstation động 0..16, layout/navmesh rebuild theo `directors`, 19 test pass | |
 | T6 | orca-manager | harness/agent-office-r3f | worker Codex | T4 | REVIEW | `361ef46`: renderer telemetry + `npm run perf`; đo thật nhưng chưa đạt ngân sách, ghi rõ blocker/điểm nghẽn | |
-| T7 | orca-manager | main | local shell | T4 | TODO | Vòng screenshot (shot list, seed cố định, so sánh ảnh tham chiếu) | |
+| T7 | orca-manager | harness/agent-office-r3f | worker Cursor | T4, T6 | REVIEW | `npm run shots` → `evidence/batch3`; checklist 4 đạt / 10 một phần / 1 không; perf 1924 calls, 57.9 fps | |
 
 Status: TODO, READY, IN_PROGRESS, REVIEW, DONE, BLOCKED, FAILED, WAITING_APPROVAL.
 
@@ -47,7 +47,7 @@ Status: TODO, READY, IN_PROGRESS, REVIEW, DONE, BLOCKED, FAILED, WAITING_APPROVA
 
 ## Rủi ro / quyết định
 
-- Chưa có ảnh tham chiếu từ user; T7 bị chặn đến khi có.
+- Ảnh tham chiếu đã có ở `tools/agent-office-r3f/evidence/reference/reference.png` (nén 176 màu, 1264×848, 498KB). T7 không còn chặn vì thiếu ảnh.
 - Chrome chặn nạp `.glb` từ `file://`: asset nhúng data-URI, ngân sách file 15–25MB.
 - Chụp headless bằng SwiftShader chậm/treo; chuyển sang `--use-angle=metal`.
 - Skill `superdesign` chạy `npx --yes @superdesign/cli@latest` (không ghim phiên bản) và yêu cầu đăng nhập superdesign.dev, gửi ngữ cảnh thiết kế lên dịch vụ của họ. Không dùng cho việc 3D này; chỉ chạy khi user đồng ý.
@@ -73,3 +73,6 @@ Status: TODO, READY, IN_PROGRESS, REVIEW, DONE, BLOCKED, FAILED, WAITING_APPROVA
 - R3F-B2 sửa vòng 1 (2026-10-28): pose ngồi dùng aim world-space hai xương tới khuỷu/cổ tay trên bàn phím, không phụ thuộc trục Euler; test clearance director seat yêu cầu nằm trong polygon và cách tường >0.7. Ảnh `evidence/batch2/{ceo-0,ceo-4,ceo-12,ceo-16,overview,typing-male,typing-female}.png`, mỗi file <400KB; lệnh sinh payload/chụp dùng `render_office_r3f`, Chrome Metal `--window-size=1900,1200 --virtual-time-budget=120000`, sau đó resize/quantize PNG.
 - T6 đo trước/sau bằng CDP WebSocket thời gian thật (mẫu sau 6.04s): trước `2564 calls / 348662 tris / 1596 geometries / 412 textures / 14.88 fps`; sau gom 160 city boxes thành geometry/material dùng chung `2511 calls / 349934 tris / 1543 geometries / 412 textures / 57.99 fps / p95 21.8ms`. Đạt gần 60fps nhưng chưa đạt `<300 calls`, `<1.5M tris`; điểm nghẽn còn lại là mesh nội thất/glTF và người, chưa bịa số.
 - R3F-B2 vòng cuối (2026-10-28): InstancedMesh theo mesh con cho desk/chair/screen/keyboard giảm tiếp `2511 -> 1971 draw calls`; triangles `349934`, geometries `1543`, textures `412`, CDP thực `58.25 fps`, p95 `24.3ms`, sample `6.09s`. Tắt castShadow cho nội thất/người và chỉnh sun shadow `1024²`, bias `-0.002`, normalBias `0.16`; ảnh overview/CEO/typing chụp lại, không thấy lỗi hiển thị mới. Chưa đạt `<600`/`<300 draw calls`; điểm nghẽn còn lại là mesh con của decor/kiến trúc và 55 người skinned, không tiếp tục mở rộng sau vòng cuối.
+- T7 (2026-10-28): ảnh tham chiếu `evidence/reference/reference.png` + checklist trong `evidence/reference/README.md`. `npm run shots` dựng trang bằng `render_office_r3f` (payload cố định, 12 feature WORKING → 12 trưởng dự án), Chrome `--headless=new --use-angle=metal`, viewport 1700×1000. Shot: `overview`, `hero` (`#shot=hero`, cao phía trước cụm bàn webapp), `ceo`, `room` (sảnh, phòng lớn), `typing` (nữ+nam ngồi). Ảnh: `evidence/batch3/before/` (trước), `evidence/batch3/round1/` (vòng 1, sương quá dày), `evidence/batch3/{overview,hero,ceo,room,typing,compare-hero}.png` (vòng 2). `compare-shots.mjs`: trước histogramL1 0.288 / brightnessΔ +0.038 / edgeΔ −0.106; vòng 2 histogramL1 0.301 / brightnessΔ +0.033 / edgeΔ −0.039. Proxy này không có nghĩa "giống".
+- T7 checklist nhìn ảnh (4 đạt / 10 một phần / 1 không): đạt khung trắng, cột đen, sàn xám sáng, ghế đen. Một phần: mặt bằng nhiều phòng chứ không một sàn, thảm dưới cụm bàn, bàn gỗ một màn hình, vách hộp, quầy cong (chỉ ở `room.png`), phòng kính, cửa gỗ phẳng, ánh sáng còn ít bóng, thành phố hộp trong sương, người low-poly thưa. Không: bồn cây dài.
+- T7 perf sau chỉnh (CDP 6.13s, demo payload): draw calls `1924` (trần 1971), triangles `350498`, fps `57.89`, p95 `22.5ms`. Cây gom InstancedMesh nên calls giảm dù thêm thảm/vách/bồn (mỗi thứ một mesh). Không bật castShadow nội thất. Chưa đạt ngân sách gốc `<300` calls.

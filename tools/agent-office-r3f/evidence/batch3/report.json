@@ -1,0 +1,39 @@
+{
+  "note": "histogramL1, brightness và edgeDensity là proxy yếu vì hai ảnh khác nội dung. Chấm giống/không bằng checklist nhìn ảnh.",
+  "rounds": {
+    "before": {"histogramL1": 0.2884, "brightnessDelta": 0.0384, "edgeDelta": -0.1062, "heroBrightness": 0.6312, "heroEdge": 0.2129},
+    "round1": {"histogramL1": 0.3696, "brightnessDelta": -0.0445, "edgeDelta": -0.0419, "note": "sương quá dày, overview gần như trắng"},
+    "round2": {"histogramL1": 0.3010, "brightnessDelta": 0.0329, "edgeDelta": -0.0386, "heroBrightness": 0.6257, "heroEdge": 0.2805}
+  },
+  "reference": {
+    "brightness": 0.5927694047426227,
+    "edgeDensity": 0.3190771349862259,
+    "sample": [180, 121]
+  },
+  "hero": {
+    "brightness": 0.6256509273646805,
+    "edgeDensity": 0.28045073375262053,
+    "sample": [180, 106]
+  },
+  "histogramL1": 0.30097895252080276,
+  "brightnessDelta": 0.03288152262205779,
+  "edgeDelta": -0.03862640123360539,
+  "checklist": [
+    {"id": 1, "item": "Mặt bằng đa giác", "score": "một phần", "why": "Hero thấy nhiều phòng kính đa giác (bát giác, chữ L) nhưng là khu nhiều phòng, không một sàn liền như ảnh."},
+    {"id": 2, "item": "Khung kính trắng", "score": "đạt", "why": "Khung ngang và sill trắng đọc được ở hero và overview."},
+    {"id": 3, "item": "Cột đứng đen", "score": "đạt", "why": "Mullion đen, nhịp đều trên tường kính."},
+    {"id": 4, "item": "Sàn bê tông xám sáng", "score": "đạt", "why": "Lối đi và vùng mở xám sáng. Texture vẫn phẳng, không phải bê tông loang thật."},
+    {"id": 5, "item": "Thảm xám đậm dưới cụm bàn", "score": "một phần", "why": "Thảm than nằm dưới cụm bàn ở hero, CEO và cận cảnh. Cụm kín phòng thì thảm phủ gần hết; bề mặt là noise, không phải vải."},
+    {"id": 6, "item": "Bàn gỗ sáng", "score": "một phần", "why": "Mặt bàn gỗ nhạt đúng hướng. Mỗi chỗ một màn hình, không cụm nhiều màn như ảnh."},
+    {"id": 7, "item": "Vách ngăn bàn", "score": "một phần", "why": "Tấm xám thấp giữa ghế thấy rõ ở CEO và cận cảnh. Hình hộp, không phải vách bọc nỉ."},
+    {"id": 8, "item": "Ghế đen", "score": "đạt", "why": "Ghế bàn làm việc màu than/đen."},
+    {"id": 9, "item": "Bồn cây dài", "score": "không", "why": "Chỉ vài chậu lẻ (lưỡi hổ, chậu trắng ở sảnh). Không có bồn chữ nhật dài đầy cây."},
+    {"id": 10, "item": "Quầy lễ tân cong", "score": "một phần", "why": "Có ở room.png (sảnh, mặt gỗ cong, chữ ORCA). Không nằm trong khung hero."},
+    {"id": 11, "item": "Phòng kính bên trong", "score": "một phần", "why": "Hero có phòng kính bát giác và nhiều vách kính. Không có phòng họp bàn dài + màn chiếu trong khung đó."},
+    {"id": 12, "item": "Cửa gỗ", "score": "một phần", "why": "Thấy cánh nâu trên vài phòng. Là tấm phẳng, không phải cửa gỗ có khuôn."},
+    {"id": 13, "item": "Ánh sáng ngày mềm", "score": "một phần", "why": "Sáng hơn vòng sương và không cháy trắng. Bóng tiếp xúc vẫn yếu vì nội thất không cast shadow (ngân sách draw call)."},
+    {"id": 14, "item": "Thành phố mờ sương", "score": "một phần", "why": "Overview có tháp hộp trong khói xám, mờ hơn tòa nhà. Không phải ảnh thành phố thật. Hero nằm trong khu nên không thấy skyline."},
+    {"id": 15, "item": "Tỉ lệ người và mật độ", "score": "một phần", "why": "Người thấp hơn kính và ngồi đúng bàn. Mật độ thấp, ít người đi, model low-poly."}
+  ],
+  "scoreCount": {"đạt": 4, "một phần": 10, "không": 1}
+}

@@ -1,0 +1,22 @@
+{
+  "note": "histogramL1, brightness và edgeDensity là proxy yếu vì hai ảnh khác nội dung. Chấm giống/không bằng checklist nhìn ảnh.",
+  "reference": {
+    "brightness": 0.5927694047426227,
+    "edgeDensity": 0.3190771349862259,
+    "sample": [
+      180,
+      121
+    ]
+  },
+  "hero": {
+    "brightness": 0.5482431330620048,
+    "edgeDensity": 0.27717505241090146,
+    "sample": [
+      180,
+      106
+    ]
+  },
+  "histogramL1": 0.36958720835372816,
+  "brightnessDelta": -0.04452627168061796,
+  "edgeDelta": -0.04190208257532446
+}
