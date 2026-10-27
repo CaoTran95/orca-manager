@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Văn phòng Agent</title>
+<style>
+:root{--bg:#070b12;--panel:rgba(14,20,29,.92);--panel2:#182231;--fg:#e8eef4;--muted:#8d9cab;--line:#243040;--accent:#35e0ff;--gold:#e8c15a;
+ --working:#5fd68a;--waiting:#f0c46a;--attn:#c9a0f0;--done:#7db4f0;--unknown:#92a1af;
+ --claude:#e08a5b;--codex:#6ea8ff;--cursor:#43d1b5;
+ --font:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--font);display:flex;flex-direction:column;
+ padding-block:12px 12px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));gap:10px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e8c15a 45%,#8a6a1c);display:grid;place-items:center;color:#2a2006;font-weight:800;box-shadow:0 0 18px rgba(232,193,90,.45)}
+h1{font-size:1.1rem;margin:0;letter-spacing:.04em;text-transform:uppercase}
+.sub{color:var(--muted);font-size:.78rem}
+.stats{display:flex;flex-wrap:wrap;gap:6px 10px}
+.st{display:flex;flex-direction:column;align-items:flex-start;min-width:78px;padding:2px 12px;border-left:2px solid var(--line)}
+.st b{font:600 1.25rem var(--mono)}.st span{font-size:.7rem;color:var(--muted);letter-spacing:.03em}
+.st.w b{color:var(--working)}.st.q b{color:var(--waiting)}.st.i b{color:var(--done)}.st.o b{color:var(--unknown)}.st.p b{color:var(--attn)}.st.t b{color:var(--accent)}.st.b b{color:var(--gold)}
+.mix{font-size:.74rem;color:var(--muted)}.mix i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.stale{background:#382d12;color:var(--waiting);padding:6px 12px;border-radius:8px;font-size:.85rem}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:10px}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(420px,62vh) auto}}
+#stage{position:relative;min-height:420px;background:#060a11;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}#cv.drag{cursor:grabbing}
+.tools{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+.tools>*{pointer-events:auto}
+button,select,.chk{font:inherit;font-size:.8rem;color:var(--fg);background:rgba(20,29,42,.92);border:1px solid var(--line);border-radius:9px;padding:5px 10px;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:rgba(53,224,255,.1)}
+.chk{display:flex;gap:6px;align-items:center}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.74rem;color:var(--muted);background:rgba(8,13,20,.8);padding:6px 10px;border-radius:9px;max-width:calc(100% - 20px)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#tip{position:absolute;pointer-events:none;background:rgba(14,20,29,.96);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:.78rem;max-width:290px;z-index:3;line-height:1.45}
+#tip .muted,.muted{color:var(--muted)}
+#nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--waiting)}
+[hidden]{display:none!important}
+aside{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:auto}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.box h2{font-size:.76rem;margin:0 0 8px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:.8rem}
+dt{color:var(--muted)}dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
+.pill{font-size:.7rem;font-weight:700;letter-spacing:.04em;padding:1px 9px;border-radius:999px;color:#0b1018}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+#projects{max-height:230px;overflow:auto}.slots{margin-top:10px;max-height:300px;overflow:auto}
+li button{width:100%;text-align:left;display:grid;grid-template-columns:10px minmax(0,1fr);gap:9px;align-items:center;background:transparent;border-color:transparent}
+li button:hover,li button[aria-pressed="true"]{background:var(--panel2);border-color:var(--line)}
+li .dot{width:10px;height:10px;border-radius:50%}
+li small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li b{font-weight:600}
+.lnk{margin-top:10px}
+.empty{color:var(--muted);font-size:.82rem}
+details{font-size:.8rem;color:var(--muted)}summary{cursor:pointer;color:var(--fg);font-weight:600}
+.meta{color:var(--muted);font-size:.76rem}.meta b{color:var(--fg);font-weight:600}
+</style></head><body>
+<header>
+ <div class="brand"><div class="logo" aria-hidden="true">O</div><div><h1>Orca Manager HQ</h1><div class="sub" id="meta"></div></div></div>
+ <div class="stats" id="stats"></div>
+</header>
+<div class="stale" id="stalewarn" hidden></div>
+<div class="main">
+ <div id="stage">
+  <canvas id="cv" role="img" aria-label="Văn phòng 3D: mỗi phòng là một repo, mỗi người là một vị trí biên chế hoặc một session agent"></canvas>
+  <div class="tools">
+   <button id="rl" aria-label="Xoay trái">&#8634; Xoay</button><button id="rr" aria-label="Xoay phải">Xoay &#8635;</button>
+   <button id="zi" aria-label="Phóng to">+</button><button id="zo" aria-label="Thu nhỏ">&minus;</button><button id="rs">Đặt lại</button><button id="cm" aria-pressed="false">Camera: quay quanh</button>
+   <label class="chk" for="labels"><input type="checkbox" id="labels"> Hiện tên phòng</label>
+   <label class="chk" for="showstale"><input type="checkbox" id="showstale"> Hiện session đã xong / không rõ</label>
+   <div class="seg" id="flt" role="group" aria-label="Lọc theo trạng thái"><button data-f="all">Tất cả</button><button data-f="working">Đang làm</button><button data-f="waiting">Chờ</button><button data-f="idle">Rảnh</button><button data-f="offline">Offline</button></div>
+   <select id="grp" aria-label="Lọc theo nhóm phòng"></select>
+  </div>
+  <div class="legend"><span id="agentmix" class="mix"></span><span id="camhint">Kéo để xoay · Shift+kéo để dịch · cuộn để thu phóng</span><span>Bấm phòng/người để xem</span></div>
+  <div id="tip" hidden></div>
+  <div id="nogl" hidden>Trình duyệt này không bật được WebGL, nên không dựng được văn phòng 3D. Thử mở bằng Chrome hoặc bật tăng tốc phần cứng.</div>
+ </div>
+ <aside>
+  <div class="box"><h2>Dự án đang chạy</h2><ul id="projects"></ul></div>
+  <div class="box" id="info"></div>
+  <details id="warn" hidden><summary id="warnsum"></summary><ul id="warnlist"></ul></details>
+  <div class="meta">Chỉ đọc: không tạo hay dừng agent. Mỗi phòng là một repo; người ngồi là vị trí biên chế (Lead, Cursor, Codex), ngồi làm khi có session thật. Dữ liệu từ <code>scripts/agent-monitor.sh --office</code>.</div>
+ </aside>
+</div>
+<script type="application/json" id="layout">__LAYOUT__</script>
+<script type="application/json" id="data">__DATA__</script>
+<script>__THREE__</script>
+<script>
+(function(){
+__APP_JS__
+})();
+</script></body></html>

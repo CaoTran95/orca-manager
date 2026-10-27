@@ -1,0 +1,24 @@
+import * as THREE from "three";
+import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
+import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
+import * as SU from "three/examples/jsm/utils/SkeletonUtils.js";
+import man from "./glb/man.glb";import skinA from "./glb/skinA.png";import skinB from "./glb/skinB.png";import skinC from "./glb/skinC.png";
+const cv=document.getElementById("cv"),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(2);renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe8ee);
+const camera=new THREE.PerspectiveCamera(30,1,0.1,100);camera.position.set(0,1.5,6.5);
+const controls=new OrbitControls(camera,cv);controls.target.set(0,0.9,0);controls.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0xcfc2ae,1.0));const sun=new THREE.DirectionalLight(0xfff3e0,2);sun.position.set(3,6,5);sun.castShadow=true;scene.add(sun);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0xcfc8bb}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);
+const tl=new THREE.TextureLoader();
+new GLTFLoader().parse(man.buffer.slice(man.byteOffset,man.byteOffset+man.byteLength),"",gl=>{
+  const names=gl.animations.map(a=>a.name.split("|").pop());console.log("clips",names.join(","));
+  const show=["Idle","Walk","Run","Working"],skins=[skinA,skinB,skinC,skinA];
+  show.forEach((n,i)=>{const m=SU.clone(gl.scene);m.updateMatrixWorld(true);m.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});const b=new THREE.Box3().setFromObject(m,true);const h=b.max.y-b.min.y;console.log("height",h);
+    const g=new THREE.Group();g.add(m);const sc=1.7/h;g.scale.setScalar(sc);g.position.set((i-1.5)*1.6,0,0);scene.add(g);
+    const tex=tl.load(skins[i]);tex.flipY=false;tex.colorSpace=THREE.SRGBColorSpace;
+    m.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){o.castShadow=true;o.material=new THREE.MeshStandardMaterial({map:tex,roughness:0.8});o.frustumCulled=false;}});
+    const mix=new THREE.AnimationMixer(m);const clip=gl.animations.find(a=>a.name.endsWith("|"+n));mix.clipAction(clip).play();mix.update(0.4+i*0.3);g.userData.mix=mix;});
+  window.__ready=true;document.getElementById("load").remove();
+  const clock=new THREE.Clock();(function loop(){requestAnimationFrame(loop);const dt=clock.getDelta();scene.children.forEach(o=>o.userData.mix&&o.userData.mix.update(dt));controls.update();renderer.render(scene,camera);})();
+});
+function rs(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}addEventListener("resize",rs);rs();

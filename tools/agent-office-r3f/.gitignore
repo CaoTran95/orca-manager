@@ -1,0 +1,8 @@
+app/node_modules/
+app/dist/
+# preview đã build sẵn + bản sao asset: dựng lại từ nguồn khi cần
+preview/*.html
+preview/**/glb/
+preview/glb/
+preview/quaternius/*.glb
+preview/quaternius/*.png

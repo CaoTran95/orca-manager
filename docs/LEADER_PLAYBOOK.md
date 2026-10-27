@@ -97,10 +97,13 @@ scripts/agent-monitor.sh --feature <feature-key>
 scripts/agent-monitor.sh --detail
 scripts/agent-monitor.sh --json
 scripts/agent-monitor.sh --html ~/.cache/orca-manager/agent-monitor.html [--watch 5]
+scripts/agent-monitor.sh --office ~/.cache/orca-manager/agent-office.html --watch 5
 ```
 
 Giao diện HTML (chỉ đọc, không server): `--html FILE` ghi một trang HTML; thêm `--watch 5` thì ghi lại mỗi 5 giây (kèm file `.data.js` cạnh đó); trang tự nạp dữ liệu mới không cần reload (giữ bộ lọc, vị trí cuộn) và báo khi dữ liệu cũ. `<meta refresh>` và `location.reload` không hoạt động trong trình duyệt nhúng của Orca nên không dùng. Mở trong Orca (đã kiểm chứng trình duyệt nhúng mở được file://): `orca tab create --url file://$HOME/.cache/orca-manager/agent-monitor.html --worktree path:<đường dẫn Orca Manager>`.
 
+
+Văn phòng 3D (chỉ đọc, cùng nguồn dữ liệu và cơ chế làm mới như `--html`): `--office FILE [--watch 5]` (mã ở `tools/agent-office/`, xem README ở đó) ghi trang văn phòng 3D bằng Three.js nhúng sẵn (chạy offline, không CDN). Mỗi repo trong `config/departments.yaml` và `config/repositories.yaml` là một phòng; mỗi session thật là một người ngồi ở ghế đúng vai (Lead = claude, Worker = cursor/codex; trụ sở có Operator, Director, Verifier, Advisor, Reporting). Đang làm thì gõ phím, chờ thì giơ tay, bị ngắt/không rõ thì xám; mặc định chỉ hiện session đang làm hoặc chờ, ô kiểm "Hiện cả session đã xong / không rõ" hiện hết. Kéo để xoay, Shift+kéo để dịch, cuộn để thu phóng, bấm người/ghế để xem chi tiết. Ghế trống nghĩa là không có session nào xếp vào vai đó, không bịa người. Mở trong Orca giống trang `--html` (`orca tab create --url file://$HOME/.cache/orca-manager/agent-office.html ...`).
 
 Không truyền chế độ thì dashboard mở trên terminal và tự làm mới mỗi 5 giây, không in chồng bảng. `--once` in một ảnh tĩnh. `--json` xuất một object có `summary`, `orchestration` và `manual`. `--watch` cùng `--json`, hoặc khi stdout không phải terminal, in từng dòng/khung rồi lặp lại.
 

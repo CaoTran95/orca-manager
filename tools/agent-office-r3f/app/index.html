@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Office</title>
+<style>
+html,body,#root{margin:0;height:100%;background:#cfdde9;font:13px/1.4 system-ui,-apple-system,sans-serif;color:#2a2622}
+canvas{display:block}
+#hud{position:fixed;left:14px;top:14px;background:rgba(255,252,246,.92);border-radius:12px;padding:10px 14px;box-shadow:0 4px 18px rgba(60,40,20,.18);max-width:340px;pointer-events:none}
+#hud b{font-size:14px}#hud small{display:block;color:#7a7168;margin-top:2px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#cfdde9;transition:opacity .4s}
+</style></head><body>
+<div id="root"></div>
+<div id="hud"><b>Agent Office · R3F</b><small>Kéo để xoay · cuộn để zoom · Shift+kéo để dịch</small></div>
+<div id="load">Đang nạp model…</div>
+<script type="module" src="/src/main.jsx"></script>
+</body></html>

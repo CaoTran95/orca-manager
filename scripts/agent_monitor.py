@@ -38,6 +38,7 @@ def usage():
         "  scripts/agent-monitor.sh --detail        hiện session id ở chế độ chữ\n"
         "  scripts/agent-monitor.sh --json          dữ liệu có cấu trúc\n"
         "  scripts/agent-monitor.sh --html FILE     ghi trang HTML (một lần); thêm --watch 5 để ghi lại mỗi 5 giây\n"
+        "  scripts/agent-monitor.sh --office FILE   như --html nhưng là văn phòng 3D (mỗi repo một phòng, mỗi session một người ngồi)\n"
         "  scripts/agent-monitor.sh --self-test\n"
         "\n"
         "Trong dashboard: / tìm, a tất cả session, s lọc trạng thái, esc xóa lọc, q thoát.\n"
@@ -91,6 +92,12 @@ def parse_args(argv):
             if index >= len(argv) or not argv[index].strip() or argv[index].startswith("--"):
                 die("--html cần đường dẫn file, ví dụ --html /tmp/monitor.html", 2)
             opts["html"] = os.path.abspath(os.path.expanduser(argv[index].strip()))
+        elif arg == "--office":
+            index += 1
+            if index >= len(argv) or not argv[index].strip() or argv[index].startswith("--"):
+                die("--office cần đường dẫn file, ví dụ --office /tmp/office.html", 2)
+            opts["html"] = os.path.abspath(os.path.expanduser(argv[index].strip()))
+            opts["office"] = True
         elif arg == "--self-test":
             opts["self_test"] = True
         elif arg == "--feature":
@@ -1252,7 +1259,13 @@ def write_html(options, rows, warnings, stats, refresh):
     path = options["html"]
     data_path = os.path.splitext(path)[0] + ".data.js"
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    for target, text in ((data_path, render_data_js(payload)), (path, render_html(payload, refresh, os.path.basename(data_path)))):
+    if options.get("office"):
+        sys.path.insert(0, os.path.join(ROOT, "tools", "agent-office"))
+        from office import render_office, load_layout
+        page = render_office(payload, refresh, os.path.basename(data_path), load_layout(ROOT))
+    else:
+        page = render_html(payload, refresh, os.path.basename(data_path))
+    for target, text in ((data_path, render_data_js(payload)), (path, page)):
         tmp = f"{target}.tmp{os.getpid()}"
         with open(tmp, "w", encoding="utf-8") as fh:
             fh.write(text)
@@ -1999,6 +2012,16 @@ def self_test():
         check("html-data-js", render_data_js(sample).startswith("window.__AGENT_MONITOR_DATA = {"))
     except Exception:
         check("html-render", False)
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools", "agent-office"))
+        from office import render_office, load_layout
+        layout = load_layout(ROOT)
+        office = render_office(sample, 5, "x.data.js", layout)
+        check("office-layout", len(layout["rooms"]) >= 2 and layout["rooms"][0]["kind"] == "hq")
+        check("office-render", "Văn phòng Agent" in office and "REFRESH=5" in office and "x.data.js" in office)
+        check("office-escape", "</script><b>x" not in office.split('id="data">', 1)[1].split("</script>", 1)[0])
+    except Exception:
+        check("office-render", False)
     if failures:
         print("self-test failed: " + ", ".join(failures))
         return 1
