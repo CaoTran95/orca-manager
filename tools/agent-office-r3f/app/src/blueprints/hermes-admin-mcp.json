@@ -1,0 +1,95 @@
+{
+  "id": "hermes-admin-mcp",
+  "shape": "arrow",
+  "cap": 3,
+  "kind": "room",
+  "size": {
+    "w": 12.59,
+    "d": 8.65
+  },
+  "materials": {
+    "floor": "tile",
+    "wall": "glass",
+    "accent": "#c27bff"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#f6e9ff",
+      "intensity": 0.55,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      0,
+      1.9
+    ],
+    [
+      7.81,
+      1.9
+    ],
+    [
+      7.81,
+      0
+    ],
+    [
+      12.59,
+      4.33
+    ],
+    [
+      7.81,
+      8.65
+    ],
+    [
+      7.81,
+      6.75
+    ],
+    [
+      0,
+      6.75
+    ]
+  ],
+  "seats": [
+    {
+      "role": "lead",
+      "x": 1.6,
+      "z": 3.2,
+      "yaw": 0.51
+    },
+    {
+      "role": "w0",
+      "x": 8.8,
+      "z": 2.8,
+      "yaw": -0.28
+    },
+    {
+      "role": "w1",
+      "x": 3.6,
+      "z": 3.2,
+      "yaw": 0.31
+    },
+    {
+      "role": "w2",
+      "x": 5.6,
+      "z": 3.2,
+      "yaw": 0.08
+    }
+  ],
+  "decor": [
+    {
+      "prefab": "bookcaseOpen",
+      "x": 1.15,
+      "z": 3.89,
+      "yaw": 1.5707963267948966,
+      "s": 1,
+      "block": [
+        0.45,
+        0.9
+      ],
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

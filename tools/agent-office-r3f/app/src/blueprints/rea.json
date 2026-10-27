@@ -1,0 +1,83 @@
+{
+  "id": "rea",
+  "shape": "diamond",
+  "cap": 3,
+  "kind": "room",
+  "size": {
+    "w": 11.5,
+    "d": 9.87
+  },
+  "materials": {
+    "floor": "tile",
+    "wall": "glass",
+    "accent": "#ff5a6e"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#ffe8eb",
+      "intensity": 0.55,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      5.75,
+      0
+    ],
+    [
+      11.5,
+      4.93
+    ],
+    [
+      5.75,
+      9.87
+    ],
+    [
+      0,
+      4.93
+    ]
+  ],
+  "seats": [
+    {
+      "role": "lead",
+      "x": 6,
+      "z": 2,
+      "yaw": -0.02
+    },
+    {
+      "role": "w0",
+      "x": 4,
+      "z": 3.2,
+      "yaw": 0.18
+    },
+    {
+      "role": "w1",
+      "x": 8,
+      "z": 3.6,
+      "yaw": -0.24
+    },
+    {
+      "role": "w2",
+      "x": 6,
+      "z": 4,
+      "yaw": -0.03
+    }
+  ],
+  "decor": [
+    {
+      "prefab": "bookcaseOpen",
+      "x": 1.15,
+      "z": 4.44,
+      "yaw": 1.5707963267948966,
+      "s": 1,
+      "block": [
+        0.45,
+        0.9
+      ],
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

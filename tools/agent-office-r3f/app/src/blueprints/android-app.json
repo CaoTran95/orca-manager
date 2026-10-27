@@ -1,0 +1,99 @@
+{
+  "id": "android-app",
+  "shape": "pentagon",
+  "cap": 5,
+  "kind": "room",
+  "size": {
+    "w": 13.85,
+    "d": 11.8
+  },
+  "materials": {
+    "floor": "carpet",
+    "wall": "glass",
+    "accent": "#5fd68a"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#e5fff0",
+      "intensity": 0.55,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      6.93,
+      0
+    ],
+    [
+      13.85,
+      4.48
+    ],
+    [
+      11.08,
+      11.8
+    ],
+    [
+      2.77,
+      11.8
+    ],
+    [
+      0,
+      4.48
+    ]
+  ],
+  "seats": [
+    {
+      "role": "lead",
+      "x": 6.8,
+      "z": 1.6,
+      "yaw": 0.01
+    },
+    {
+      "role": "w0",
+      "x": 8.8,
+      "z": 2.8,
+      "yaw": -0.15
+    },
+    {
+      "role": "w1",
+      "x": 5.2,
+      "z": 2.8,
+      "yaw": 0.14
+    },
+    {
+      "role": "w2",
+      "x": 10.8,
+      "z": 4,
+      "yaw": -0.34
+    },
+    {
+      "role": "w3",
+      "x": 3.2,
+      "z": 4,
+      "yaw": 0.33
+    },
+    {
+      "role": "w4",
+      "x": 7.2,
+      "z": 4,
+      "yaw": -0.03
+    }
+  ],
+  "decor": [
+    {
+      "prefab": "bookcaseOpen",
+      "x": 1.15,
+      "z": 5.31,
+      "yaw": 1.5707963267948966,
+      "s": 1,
+      "block": [
+        0.45,
+        0.9
+      ],
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

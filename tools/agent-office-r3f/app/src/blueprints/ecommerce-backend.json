@@ -1,0 +1,115 @@
+{
+  "id": "ecommerce-backend",
+  "shape": "glass-box",
+  "cap": 5,
+  "kind": "room",
+  "size": {
+    "w": 12.74,
+    "d": 10.86
+  },
+  "materials": {
+    "floor": "wood",
+    "wall": "glass",
+    "accent": "#e0b56a"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#fff1dc",
+      "intensity": 0.55,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      0,
+      0
+    ],
+    [
+      12.74,
+      0
+    ],
+    [
+      12.74,
+      10.86
+    ],
+    [
+      0,
+      10.86
+    ]
+  ],
+  "seats": [
+    {
+      "role": "lead",
+      "x": 11.2,
+      "z": 1.6,
+      "yaw": -0.38
+    },
+    {
+      "role": "w0",
+      "x": 1.6,
+      "z": 1.6,
+      "yaw": 0.37
+    },
+    {
+      "role": "w1",
+      "x": 9.2,
+      "z": 1.6,
+      "yaw": -0.23
+    },
+    {
+      "role": "w2",
+      "x": 3.6,
+      "z": 1.6,
+      "yaw": 0.22
+    },
+    {
+      "role": "w3",
+      "x": 7.2,
+      "z": 1.6,
+      "yaw": -0.07
+    },
+    {
+      "role": "w4",
+      "x": 11.2,
+      "z": 3.6,
+      "yaw": -0.44
+    }
+  ],
+  "decor": [
+    {
+      "prefab": "pottedPlant",
+      "x": 1.3,
+      "z": 1.5,
+      "yaw": 0,
+      "s": 1.25,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    },
+    {
+      "prefab": "plantSmall1",
+      "x": 11.34,
+      "z": 1.6,
+      "yaw": 0,
+      "s": 1.2,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    },
+    {
+      "prefab": "bookcaseOpen",
+      "x": 1.15,
+      "z": 4.89,
+      "yaw": 1.5707963267948966,
+      "s": 1,
+      "block": [
+        0.45,
+        0.9
+      ],
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

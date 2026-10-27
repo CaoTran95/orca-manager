@@ -1,0 +1,94 @@
+{
+  "id": "admin",
+  "shape": "chevron",
+  "cap": 4,
+  "kind": "room",
+  "size": {
+    "w": 12.9,
+    "d": 10.18
+  },
+  "materials": {
+    "floor": "carpet",
+    "wall": "glass",
+    "accent": "#8aa0ff"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#ecefff",
+      "intensity": 0.55,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      0,
+      0
+    ],
+    [
+      9.29,
+      0
+    ],
+    [
+      12.9,
+      5.09
+    ],
+    [
+      9.29,
+      10.18
+    ],
+    [
+      0,
+      10.18
+    ],
+    [
+      3.35,
+      5.09
+    ]
+  ],
+  "seats": [
+    {
+      "role": "lead",
+      "x": 2.8,
+      "z": 1.6,
+      "yaw": 0.31
+    },
+    {
+      "role": "w0",
+      "x": 8.8,
+      "z": 1.6,
+      "yaw": -0.2
+    },
+    {
+      "role": "w1",
+      "x": 4.8,
+      "z": 1.6,
+      "yaw": 0.14
+    },
+    {
+      "role": "w2",
+      "x": 6.8,
+      "z": 1.6,
+      "yaw": -0.03
+    },
+    {
+      "role": "w3",
+      "x": 10,
+      "z": 3.2,
+      "yaw": -0.34
+    }
+  ],
+  "decor": [
+    {
+      "prefab": "pottedPlant",
+      "x": 1.3,
+      "z": 1.5,
+      "yaw": 0,
+      "s": 1.25,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

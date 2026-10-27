@@ -1,0 +1,117 @@
+{
+  "id": "annex",
+  "shape": "porch",
+  "cap": 4,
+  "kind": "room",
+  "size": {
+    "w": 11.78,
+    "d": 10.07
+  },
+  "materials": {
+    "floor": "carpet",
+    "wall": "glass",
+    "accent": "#9aa7b4"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#eef2f5",
+      "intensity": 0.55,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      1.41,
+      0
+    ],
+    [
+      10.37,
+      0
+    ],
+    [
+      11.78,
+      2.22
+    ],
+    [
+      11.78,
+      10.07
+    ],
+    [
+      0,
+      10.07
+    ],
+    [
+      0,
+      2.22
+    ]
+  ],
+  "seats": [
+    {
+      "role": "lead",
+      "x": 2,
+      "z": 1.6,
+      "yaw": 0.33
+    },
+    {
+      "role": "w0",
+      "x": 9.6,
+      "z": 1.6,
+      "yaw": -0.31
+    },
+    {
+      "role": "w1",
+      "x": 4,
+      "z": 1.6,
+      "yaw": 0.16
+    },
+    {
+      "role": "w2",
+      "x": 7.6,
+      "z": 1.6,
+      "yaw": -0.15
+    },
+    {
+      "role": "w3",
+      "x": 10.4,
+      "z": 3.6,
+      "yaw": -0.44
+    }
+  ],
+  "decor": [
+    {
+      "prefab": "pottedPlant",
+      "x": 1.3,
+      "z": 1.5,
+      "yaw": 0,
+      "s": 1.25,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    },
+    {
+      "prefab": "plantSmall1",
+      "x": 10.38,
+      "z": 1.6,
+      "yaw": 0,
+      "s": 1.2,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    },
+    {
+      "prefab": "bookcaseOpen",
+      "x": 1.15,
+      "z": 4.53,
+      "yaw": 1.5707963267948966,
+      "s": 1,
+      "block": [
+        0.45,
+        0.9
+      ],
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

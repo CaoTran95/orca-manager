@@ -69,11 +69,11 @@ export function Reception({c=[-5,0.2]}){
   </group>;}
 
 /* nền thành phố: tòa nhà có cửa sổ, ngầm trong sương */
-export function City(){
+export function City({span=34}){
   const winT=useMemo(()=>canvasTex(128,128,(g,w,h)=>{g.fillStyle="#aebfce";g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=rnd(x*7+y*3)>0.25?"#d8e8f5":"#7f93a6";g.fillRect(x*32+4,y*32+5,24,22);}},1),[]);
   const list=useMemo(()=>{const out=[],cols=[0xffffff,0xf1f4f7,0xe2e8ee,0xd5dde5];
     for(let i=0;i<150;i++){const a=rnd(i*3+1)*PI*2,r=62+rnd(i*5+2)*190,w=9+rnd(i)*20,d=9+rnd(i+9)*20,h=22+rnd(i*7+3)*90,x=Math.cos(a)*r*1.25+1,z=Math.sin(a)*r;
-      if(Math.abs(x)<34&&Math.abs(z)<30)continue;out.push({x,z,w,d,h,c:cols[i%cols.length]});}return out;},[]);
+      if(Math.abs(x)<span&&Math.abs(z)<span*0.85)continue;out.push({x,z,w,d,h,c:cols[i%cols.length]});}return out;},[span]);
   const mats=useMemo(()=>list.map(b=>{const t=winT.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(b.w/5)),Math.max(1,Math.round(b.h/5)));return new THREE.MeshStandardMaterial({color:b.c,map:t,roughness:0.4,metalness:0.2});}),[list,winT]);
   return <group>
     <mesh rotation-x={-PI/2} position-y={-30}><planeGeometry args={[900,900]}/><meshStandardMaterial color={0x8d9298} roughness={1}/></mesh>

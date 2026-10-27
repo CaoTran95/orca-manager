@@ -1,0 +1,124 @@
+{
+  "id": "lobby",
+  "shape": "fan",
+  "cap": 0,
+  "kind": "zone",
+  "size": {
+    "w": 16.5,
+    "d": 11
+  },
+  "materials": {
+    "floor": "marble",
+    "wall": "glass",
+    "accent": "#d9c7a2"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#fffaf0",
+      "intensity": 0.55,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      1.32,
+      0
+    ],
+    [
+      15.18,
+      0
+    ],
+    [
+      16.5,
+      11
+    ],
+    [
+      0,
+      11
+    ]
+  ],
+  "seats": [],
+  "decor": [
+    {
+      "prefab": "loungeSofaLong",
+      "x": 11.88,
+      "z": 3.85,
+      "yaw": 1.5707963267948966,
+      "s": 1,
+      "block": null,
+      "dest": "lounge",
+      "destAt": [
+        10.68,
+        3.8499999999999996
+      ]
+    },
+    {
+      "prefab": "loungeSofa",
+      "x": 9.08,
+      "z": 6.82,
+      "yaw": 0,
+      "s": 1,
+      "block": null,
+      "dest": "lounge",
+      "destAt": [
+        9.075000000000001,
+        7.92
+      ]
+    },
+    {
+      "prefab": "tableCoffee",
+      "x": 10.23,
+      "z": 5.28,
+      "yaw": 0,
+      "s": 1,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    },
+    {
+      "prefab": "lampRoundFloor",
+      "x": 13.53,
+      "z": 7.7,
+      "yaw": 0,
+      "s": 1.2,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    },
+    {
+      "prefab": "pottedPlant",
+      "x": 1.4,
+      "z": 3.3,
+      "yaw": 0,
+      "s": 1.4,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    },
+    {
+      "prefab": "pottedPlant",
+      "x": 1.4,
+      "z": 7.7,
+      "yaw": 0,
+      "s": 1.5,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    },
+    {
+      "prefab": "bookcaseOpen",
+      "x": 15.4,
+      "z": 5.5,
+      "yaw": -1.5707963267948966,
+      "s": 1,
+      "block": [
+        0.45,
+        0.9
+      ],
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

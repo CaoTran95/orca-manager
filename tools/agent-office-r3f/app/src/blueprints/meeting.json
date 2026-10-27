@@ -1,0 +1,141 @@
+{
+  "id": "meeting",
+  "shape": "long-hex",
+  "cap": 0,
+  "kind": "zone",
+  "size": {
+    "w": 14.5,
+    "d": 9
+  },
+  "materials": {
+    "floor": "wood",
+    "wall": "glass",
+    "accent": "#7aa7ff"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#eaf1ff",
+      "intensity": 0.55,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      1.45,
+      0
+    ],
+    [
+      13.05,
+      0
+    ],
+    [
+      14.5,
+      4.5
+    ],
+    [
+      13.05,
+      9
+    ],
+    [
+      1.45,
+      9
+    ],
+    [
+      0,
+      4.5
+    ]
+  ],
+  "seats": [],
+  "decor": [
+    {
+      "prefab": "chairRounded",
+      "x": 4.35,
+      "z": 2.88,
+      "yaw": 0,
+      "s": 1,
+      "block": null,
+      "dest": "meeting",
+      "destAt": [
+        4.35,
+        2.88
+      ]
+    },
+    {
+      "prefab": "chairRounded",
+      "x": 4.35,
+      "z": 6.12,
+      "yaw": 3.141592653589793,
+      "s": 1,
+      "block": null,
+      "dest": "meeting",
+      "destAt": [
+        4.35,
+        6.12
+      ]
+    },
+    {
+      "prefab": "chairRounded",
+      "x": 5.95,
+      "z": 2.88,
+      "yaw": 0,
+      "s": 1,
+      "block": null,
+      "dest": "meeting",
+      "destAt": [
+        5.949999999999999,
+        2.88
+      ]
+    },
+    {
+      "prefab": "chairRounded",
+      "x": 5.95,
+      "z": 6.12,
+      "yaw": 3.141592653589793,
+      "s": 1,
+      "block": null,
+      "dest": "meeting",
+      "destAt": [
+        5.949999999999999,
+        6.12
+      ]
+    },
+    {
+      "prefab": "chairRounded",
+      "x": 7.55,
+      "z": 2.88,
+      "yaw": 0,
+      "s": 1,
+      "block": null,
+      "dest": "meeting",
+      "destAt": [
+        7.55,
+        2.88
+      ]
+    },
+    {
+      "prefab": "chairRounded",
+      "x": 7.55,
+      "z": 6.12,
+      "yaw": 3.141592653589793,
+      "s": 1,
+      "block": null,
+      "dest": "meeting",
+      "destAt": [
+        7.55,
+        6.12
+      ]
+    },
+    {
+      "prefab": "pottedPlant",
+      "x": 1.2,
+      "z": 1.2,
+      "yaw": 0,
+      "s": 1.2,
+      "block": null,
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

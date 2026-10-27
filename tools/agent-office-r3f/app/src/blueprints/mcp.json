@@ -1,0 +1,89 @@
+{
+  "id": "mcp",
+  "shape": "trapezoid",
+  "cap": 4,
+  "kind": "room",
+  "size": {
+    "w": 11.9,
+    "d": 11.02
+  },
+  "materials": {
+    "floor": "tile",
+    "wall": "glass",
+    "accent": "#35c7c7"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#e4fafa",
+      "intensity": 0.55,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      1.9,
+      0
+    ],
+    [
+      10,
+      0
+    ],
+    [
+      11.9,
+      11.02
+    ],
+    [
+      0,
+      11.02
+    ]
+  ],
+  "seats": [
+    {
+      "role": "lead",
+      "x": 8.8,
+      "z": 1.6,
+      "yaw": -0.23
+    },
+    {
+      "role": "w0",
+      "x": 3.2,
+      "z": 1.6,
+      "yaw": 0.22
+    },
+    {
+      "role": "w1",
+      "x": 6.8,
+      "z": 1.6,
+      "yaw": -0.07
+    },
+    {
+      "role": "w2",
+      "x": 4.8,
+      "z": 2.8,
+      "yaw": 0.1
+    },
+    {
+      "role": "w3",
+      "x": 9.2,
+      "z": 3.6,
+      "yaw": -0.3
+    }
+  ],
+  "decor": [
+    {
+      "prefab": "bookcaseOpen",
+      "x": 1.15,
+      "z": 4.96,
+      "yaw": 1.5707963267948966,
+      "s": 1,
+      "block": [
+        0.45,
+        0.9
+      ],
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

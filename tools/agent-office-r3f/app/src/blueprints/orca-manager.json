@@ -1,0 +1,92 @@
+{
+  "id": "orca-manager",
+  "shape": "hex",
+  "cap": 0,
+  "kind": "room",
+  "size": {
+    "w": 15,
+    "d": 13
+  },
+  "materials": {
+    "floor": "wood",
+    "wall": "solid",
+    "accent": "#e8c15a"
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#fff4d2",
+      "intensity": 0.9,
+      "height": 2.7
+    }
+  ],
+  "polygon": [
+    [
+      3.6,
+      0
+    ],
+    [
+      11.4,
+      0
+    ],
+    [
+      15,
+      6.5
+    ],
+    [
+      11.4,
+      13
+    ],
+    [
+      3.6,
+      13
+    ],
+    [
+      0,
+      6.5
+    ]
+  ],
+  "seats": [
+    {
+      "role": "ceo",
+      "x": 10.8,
+      "z": 1.6,
+      "yaw": -0.23
+    },
+    {
+      "role": "ver",
+      "x": 4.4,
+      "z": 1.6,
+      "yaw": 0.21
+    },
+    {
+      "role": "adv",
+      "x": 8.8,
+      "z": 1.6,
+      "yaw": -0.09
+    },
+    {
+      "role": "rep",
+      "x": 6.4,
+      "z": 1.6,
+      "yaw": 0.08
+    }
+  ],
+  "directorAnchors": [],
+  "decor": [
+    {
+      "prefab": "bookcaseOpen",
+      "x": 1.15,
+      "z": 5.85,
+      "yaw": 1.5707963267948966,
+      "s": 1,
+      "block": [
+        0.45,
+        0.9
+      ],
+      "dest": null,
+      "destAt": null
+    }
+  ],
+  "mezzanine": null
+}

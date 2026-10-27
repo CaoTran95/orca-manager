@@ -9,7 +9,13 @@ canvas{display:block}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#cfdde9;transition:opacity .4s}
 </style></head><body>
 <div id="root"></div>
-<div id="hud"><b>Agent Office · R3F</b><small>Kéo để xoay · cuộn để zoom · Shift+kéo để dịch</small></div>
+<div id="hud"><b>Agent Office · R3F</b><small id="hud-sub">Kéo để xoay · cuộn để zoom · Shift+kéo để dịch</small></div>
 <div id="load">Đang nạp model…</div>
+<script>
+window.__OFFICE_REFRESH__="__R3F_REFRESH__";
+window.__OFFICE_DATA_JS__="__R3F_DATA_JS__";
+</script>
+<script type="application/json" id="office-layout">__R3F_LAYOUT__</script>
+<script type="application/json" id="office-data">__R3F_DATA__</script>
 <script type="module" src="/src/main.jsx"></script>
 </body></html>
