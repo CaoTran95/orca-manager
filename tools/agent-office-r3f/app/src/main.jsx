@@ -40,11 +40,13 @@ function App() {
   const orbit = boot.orbit || {min: 8, max: 400};
   return <Canvas shadows dpr={[1, 1.5]} camera={{fov: 32, near: 0.4, far: 1400, position: cam.pos}} gl={{antialias: true, powerPreference: "high-performance"}} onCreated={({camera, gl}) => {
     camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
-    let frames = 0, started = performance.now();
+    let frames = 0, started = performance.now(), previous = started, frameTimes = [];
     const update = () => {
-      const elapsed = Math.max(0.001, performance.now() - started);
+      const now = performance.now(), elapsed = Math.max(0.001, now - started), frameTime = now - previous; previous = now;
       frames++;
-      window.__RENDER_INFO = {drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, people: boot.world.agents.length, fps: frames * 1000 / elapsed, sampleSeconds: elapsed / 1000};
+      frameTimes.push(frameTime); if (frameTimes.length > 600) frameTimes.shift();
+      const sorted = [...frameTimes].sort((a,b)=>a-b), p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0;
+      window.__RENDER_INFO = {drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, people: boot.world.agents.length, fps: frames * 1000 / elapsed, p95FrameMs: p95, sampleSeconds: elapsed / 1000};
       const el = document.getElementById("render-info"); if (el) el.textContent = JSON.stringify(window.__RENDER_INFO);
       requestAnimationFrame(update);
     };

@@ -1,6 +1,7 @@
 /* Kiến trúc dựng tham số: sàn đa giác, tường kính, vách, thảm, lễ tân cong, nền thành phố. */
 import {useMemo} from "react";
 import * as THREE from "three";
+import {mergeGeometries} from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {PI,rnd,canvasTex,M} from "../lib/util.js";
 
 export const white=M(0xf3f1ec,0.6),wood=M(0xc99a62,0.55),darkMetal=M(0x2b2e33,0.5,0.6),frame=M(0xeceff1,0.45,0.2),mullion=M(0x34373d,0.5,0.6);
@@ -123,11 +124,15 @@ export function City({span=34,hole}){
       const x=cx+Math.cos(a)*r*1.08,z=cz+Math.sin(a)*r;
       if(x>box.minX&&x<box.maxX&&z>box.minZ&&z<box.maxZ)continue;
       out.push({x,z,w,d,h,c:cols[i%cols.length]});}return out;},[box.minX,box.maxX,box.minZ,box.maxZ]);
-  const mats=useMemo(()=>list.map(b=>{const t=winT.clone();t.needsUpdate=true;t.generateMipmaps=true;t.anisotropy=8;t.repeat.set(Math.max(1,Math.round(b.w/5)),Math.max(1,Math.round(b.h/5)));return new THREE.MeshStandardMaterial({color:b.c,map:t,roughness:0.4,metalness:0.2});}),[list,winT]);
+  const city = useMemo(() => {
+    const gs = list.map((b) => { const g = new THREE.BoxGeometry(b.w, b.h, b.d); g.translate(b.x, b.h / 2 - 30, b.z); return g; });
+    return mergeGeometries(gs, false);
+  }, [list]);
+  const cityMat = useMemo(() => new THREE.MeshStandardMaterial({color:0xd6e0e8, map:winT, roughness:0.55, metalness:0.1}), [winT]);
   const cx=(box.minX+box.maxX)/2,cz=(box.minZ+box.maxZ)/2,gw=Math.max(900,(box.maxX-box.minX)+520);
   return <group>
     <mesh rotation-x={-PI/2} position={[cx,-30,cz]}><planeGeometry args={[gw,gw]}/><meshStandardMaterial color={0xb7c0c8} roughness={1}/></mesh>
-    {list.map((b,i)=><mesh key={i} position={[b.x,b.h/2-30,b.z]} material={mats[i]}><boxGeometry args={[b.w,b.h,b.d]}/></mesh>)}
+    <mesh geometry={city} material={cityMat}/>
     <mesh rotation-x={-PI/2} position={[cx,-0.55,box.maxZ+5]}><planeGeometry args={[box.maxX-box.minX+40,8]}/><meshStandardMaterial color={0x6f7479} roughness={0.95}/></mesh>
     <mesh rotation-x={-PI/2} position={[box.minX-5,-0.55,cz]}><planeGeometry args={[8,box.maxZ-box.minZ+40]}/><meshStandardMaterial color={0x6f7479} roughness={0.95}/></mesh>
   </group>;}
