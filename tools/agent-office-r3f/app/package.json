@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "catalog": "node scripts/build-catalog.mjs",
+    "check:assets": "node scripts/build-catalog.mjs --check",
+    "test": "vitest run"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
@@ -17,6 +20,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "4.5.2",
     "vite": "6.3.5",
-    "vite-plugin-singlefile": "2.2.0"
+    "vite-plugin-singlefile": "2.2.0",
+    "vitest": "^3.2.4"
   }
 }
