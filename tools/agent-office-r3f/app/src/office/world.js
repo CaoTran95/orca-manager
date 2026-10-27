@@ -66,13 +66,17 @@ function makeAgent(sl, seat, nav, ctx) {
 export function buildWorld(layout, payload, options = {}) {
   const plans = options.plans || plansFromBlueprints();
   const model = buildOfficeModel(payload, layout, plans, options);
-  const placed = placeBuilding(model.rooms.map((r) => r.id));
+  const placed = placeBuilding(model.rooms.map((r) => r.id), {directorCount: model.directors?.length || 0});
   const obstacles = [];
   for (const room of placed.rooms) {
     const logical = model.byId[room.id];
     room.name = logical?.name || room.id;
     if (logical) {
       room.usedSeats = logical.slots.map((sl, i) => room.seats.find((s) => s.role === sl.def.k) || room.seats[i]).filter(Boolean);
+      if (room.id === "orca-manager") {
+        const directorSeats = room.seats.filter((s) => s.director);
+        room.usedSeats.push(...directorSeats);
+      }
     } else room.usedSeats = [];
     for (const seat of room.usedSeats) {
       const furn = seatFurniture(seat);
@@ -113,6 +117,12 @@ export function buildWorld(layout, payload, options = {}) {
       agents.push(makeAgent(sl, seat, nav, ctx));
     });
   }
+  const hq = placed.rooms.find((r) => r.id === "orca-manager");
+  const hqModel = model.byId["orca-manager"];
+  if (hq && hqModel) model.directors.forEach((dir, i) => {
+    const seat = hq.usedSeats[4 + i];
+    if (seat) agents.push(makeAgent({id: dir.id, state: "coordinating", def: dir.def, room: hqModel}, seat, nav, ctx));
+  });
   const shots = shotList(placed, agents);
   return {model, rooms: placed.rooms, corridors: placed.corridors, bridges: placed.bridges, bounds: placed.bounds, obstacles, nav, ctx, agents, shots};
 }
@@ -163,6 +173,14 @@ export function applyPayload(world, layout, payload) {
   const next = buildOfficeModel(payload, layout, plansFromBlueprints());
   const same = next.rooms.length === world.model.rooms.length && next.rooms.every((r) => world.model.byId[r.id]);
   if (!same) return null;
+  // Geometry and navmesh depend on director count, so refresh the complete
+  // world when the CEO roster changes (the payload contract remains intact).
+  if (next.directors.length !== world.model.directors.length) {
+    const fresh = buildWorld(layout, payload);
+    Object.assign(world, fresh);
+    world.dirty = true;
+    return world;
+  }
   let dirty = false;
   const live = new Set();
   for (const room of next.rooms) {

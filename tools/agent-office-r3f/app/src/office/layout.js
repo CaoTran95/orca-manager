@@ -11,15 +11,22 @@ const ZONES = ["meeting", "lobby", "pantry"];
 
 function mapPoint(x, z, w, d, rot180) { return rot180 ? [w - x, d - z] : [x, z]; }
 
-function xform(bp, ox, oz, rot180) {
+function xform(bp, ox, oz, rot180, options = {}) {
+  const directorCount = bp.id === "orca-manager" ? Math.max(0, Math.min(16, options.directorCount || 0)) : 0;
+  const cols = Math.min(4, Math.max(1, directorCount));
+  const rowsN = Math.max(1, Math.ceil(Math.max(1, directorCount) / cols));
+  const targetW = bp.id === "orca-manager" ? Math.max(bp.size.w, 4.4 + cols * 3.35) : bp.size.w;
+  const targetD = bp.id === "orca-manager" ? Math.max(bp.size.d, 3.4 + Math.max(rowsN, 4) * 3.1) : bp.size.d;
+  const sx = targetW / bp.size.w, sz = targetD / bp.size.d;
+  const localPoint = ([x, z]) => [x * sx, z * sz];
   const mp = ([x, z]) => {
-    const [lx, lz] = mapPoint(x, z, bp.size.w, bp.size.d, rot180);
+    const [lx, lz] = mapPoint(...localPoint([x, z]), targetW, targetD, rot180);
     return [lx + ox, lz + oz];
   };
   return {
     id: bp.id, shape: bp.shape, cap: bp.cap, kind: bp.kind,
     materials: bp.materials, lights: bp.lights, directorAnchors: bp.directorAnchors || [],
-    w: bp.size.w, d: bp.size.d, ox, oz,
+    w: targetW, d: targetD, ox, oz,
     poly: bp.polygon.map(mp),
     seats: (bp.seats || []).map((s) => {
       const [x, z] = mp([s.x, s.z]);
@@ -32,6 +39,17 @@ function xform(bp, ox, oz, rot180) {
     }),
     mezzanine: bp.mezzanine ? {y: bp.mezzanine.y, poly: bp.mezzanine.polygon.map(mp)} : null,
   };
+}
+
+function directorSeats(count, width, depth) {
+  const out = [], cols = Math.min(4, Math.max(1, count));
+  const rowsN = Math.max(1, Math.ceil(Math.max(1, count) / cols));
+  const gapX = width / (cols + 1), gapZ = depth / (rowsN + 1);
+  for (let i = 0; i < count; i++) {
+    const col = i % cols, row = Math.floor(i / cols);
+    out.push({role: "dir" + i, x: gapX * (col + 1), z: gapZ * (row + 1), yaw: 0, director: true});
+  }
+  return out;
 }
 
 function closestDoor(poly, corridors) {
@@ -50,11 +68,17 @@ function closestDoor(poly, corridors) {
   return best;
 }
 
-export function placeBuilding(ids) {
+export function placeBuilding(ids, options = {}) {
   const have = new Set(ids);
   for (const z of ZONES) have.add(z);
   const gap = 0.14, corridor = 3.05;
-  const rows = ROWS.map((row) => row.filter((id) => have.has(id) && BY_ID[id]).map((id) => BY_ID[id]));
+  const rows = ROWS.map((row) => row.filter((id) => have.has(id) && BY_ID[id]).map((id) => {
+    const bp = BY_ID[id];
+    if (id !== "orca-manager") return bp;
+    const n = Math.max(0, Math.min(16, options.directorCount || 0));
+    const cols = Math.min(4, Math.max(1, n)), rowsN = Math.max(1, Math.ceil(Math.max(1, n) / cols));
+    return {...bp, size: {w: Math.max(bp.size.w, 4.4 + cols * 3.35), d: Math.max(bp.size.d, 3.4 + Math.max(rowsN, 4) * 3.1)}, _directorCount: n};
+  }));
   if (have.has("annex") && BY_ID.annex) rows[rows.length - 1] = rows[rows.length - 1].concat([BY_ID.annex]);
   const widths = rows.map((row) => row.reduce((s, b) => s + b.size.w, 0) + gap * Math.max(0, row.length - 1));
   const maxW = Math.max(1, ...widths);
@@ -65,7 +89,14 @@ export function placeBuilding(ids) {
     let x = (maxW - widths[ri]) / 2;
     let depth = 0;
     for (const bp of row) {
-      rooms.push(xform(bp, x, z, ri > 0));
+      const room = xform(bp, x, z, ri > 0, {directorCount: bp._directorCount || 0});
+      if (bp.id === "orca-manager" && bp._directorCount) {
+        room.seats.push(...directorSeats(bp._directorCount, room.w, room.d).map((s) => {
+          const [lx, lz] = mapPoint(s.x, s.z, room.w, room.d, ri > 0);
+          return {...s, x: lx + x, z: lz + z, yaw: s.yaw + (ri > 0 ? Math.PI : 0)};
+        }));
+      }
+      rooms.push(room);
       x += bp.size.w + gap;
       depth = Math.max(depth, bp.size.d);
     }

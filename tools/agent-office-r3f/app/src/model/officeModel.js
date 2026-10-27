@@ -97,7 +97,9 @@ export function buildOfficeModel(payload, layout, plans, options = {}) {
     return p;
   }).sort((a, b) => b.working - a.working || (a.key < b.key ? -1 : 1));
   const hq = byId["orca-manager"];
-  const directors = projects.slice(0, 8).map((p, i) => ({
+  // CEO room has a real workstation for every active project lead. Keep this
+  // bounded so a malformed payload cannot grow the scene without limit.
+  const directors = projects.slice(0, 16).map((p, i) => ({
     id: "dir:" + p.key, def: {k: "dir" + i, role: "Trưởng dự án", dir: 1}, room: hq || null, row: p.rows[0], project: p, state: "coordinating",
   }));
   if (hq && projects.length && hq.slots[0] && hq.slots[0].state === "idle") {

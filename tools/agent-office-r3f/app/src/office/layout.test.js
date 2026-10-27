@@ -64,4 +64,20 @@ describe("world routes", () => {
     expect(pathHitsObstacle(path, world.obstacles)).toBe(false);
     for (const agent of world.agents) if (agent.path) expect(pathHitsObstacle(agent.path, world.obstacles)).toBe(false);
   });
+
+  it.each([0, 1, 4, 8, 12, 16])("CEO layout N=%i has isolated desks and a route", (n) => {
+    const orchestration = Array.from({length: n}, (_, i) => ({repository: "bidu-ecommerce-webapp", agent: "cursor", bucket: "WORKING", feature: "project-" + i, task: "T5", updated: "2026-10-28T10:00:00"}));
+    const world = buildWorld(DEMO_LAYOUT, {orchestration, manual: []});
+    const room = world.rooms.find((r) => r.id === "orca-manager");
+    const desks = world.obstacles.filter((o) => o.hw === 0.78);
+    expect(world.model.directors).toHaveLength(n);
+    expect(room.usedSeats.filter((s) => s.director)).toHaveLength(n);
+    expect(new Set(room.usedSeats.filter((s) => s.director).map((s) => `${s.x},${s.z}`)).size).toBe(n);
+    for (const seat of room.usedSeats.filter((s) => s.director)) {
+      expect(desks.some((d) => Math.abs(d.x - seat.furn.desk.x) < 0.01 && Math.abs(d.z - seat.furn.desk.z) < 0.01)).toBe(true);
+      const start = world.agents.find((a) => a.id === seat.agentId);
+      expect(start).toBeTruthy();
+      expect(findPath(world.nav, start.seatOut, world.ctx.walk[0])).toBeTruthy();
+    }
+  });
 });
