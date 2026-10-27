@@ -8,7 +8,7 @@ export const white=M(0xf3f1ec,0.6),wood=M(0xc99a62,0.55),darkMetal=M(0x2b2e33,0.
 const glass=new THREE.MeshStandardMaterial({color:0xbfe0f5,roughness:0.05,metalness:0.2,transparent:true,opacity:0.14,depthWrite:false});
 export const PLATE=[[-18,-6],[-10,-14],[13,-14],[20,-6],[20,8],[10,15],[-12,15],[-18,7]];
 
-export const Box=({s,p,r=0,m,cast=true,receive=true})=>(
+export const Box=({s,p,r=0,m,cast=false,receive=true})=>(
   <mesh position={p} rotation-y={r} castShadow={cast} receiveShadow={receive} material={m}><boxGeometry args={s}/></mesh>);
 
 const shapeOf=pts=>{const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],-p[1]):s.moveTo(p[0],-p[1]));s.closePath();return s;};

@@ -41,7 +41,7 @@ function typingPose(bones, rig, g, m) {
 function create(tpl,clips,o){
   const m=SU.clone(tpl.scene);m.updateMatrixWorld(true);
   if(!tpl.H){const b=new THREE.Box3().setFromObject(m,true);tpl.H=b.max.y-b.min.y;}
-  const bones={};m.traverse(q=>{if(q.isBone)bones[q.name.replace(/\./g,"")]=q;});
+  const bones={};m.traverse(q=>{if(q.isBone)bones[q.name.replace(/\./g,"")]=q;if(q.isMesh)q.castShadow=false;});
   const g=new THREE.Group();g.add(m);g.scale.setScalar(1.75/tpl.H);g.position.set(o.drive?0:o.x,0,o.drive?0:o.z);g.rotation.y=o.drive?0:(o.yaw||0);
   const mix=new THREE.AnimationMixer(m),p={g,mix,mode:o.mode,path:o.path,pi:0,speed:o.speed||1.15,pause:false};
   if(o.mode==="sit"){

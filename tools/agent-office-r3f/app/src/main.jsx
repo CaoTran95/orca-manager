@@ -22,7 +22,7 @@ function Sun({bounds}) {
     scene.add(l.target);
     return () => scene.remove(l.target);
   }, [scene, cx, cz]);
-  return <directionalLight ref={light} position={[cx - half * 0.45, half, cz + half * 0.35]} intensity={2.05} color={0xfff1dc} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-half} shadow-camera-right={half} shadow-camera-top={half} shadow-camera-bottom={-half} shadow-camera-near={2} shadow-camera-far={half * 6} shadow-bias={-0.0008} shadow-normalBias={0.08}/>;
+  return <directionalLight ref={light} position={[cx - half * 0.45, half, cz + half * 0.35]} intensity={2.05} color={0xfff1dc} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-half} shadow-camera-right={half} shadow-camera-top={half} shadow-camera-bottom={-half} shadow-camera-near={2} shadow-camera-far={half * 6} shadow-bias={-0.002} shadow-normalBias={0.16}/>;
 }
 if (boot.refresh > 0 && boot.dataJs) {
   setInterval(() => {
