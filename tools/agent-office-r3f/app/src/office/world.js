@@ -158,6 +158,8 @@ function shotList(placed, agents) {
   const byRoom = {};
   for (const room of placed.rooms) byRoom[room.id] = roomShot(room);
   const focus = agents.find((a) => a.state === "working") || agents.find((a) => a.mode === "sit") || agents[0];
+  const directorFocus = agents.filter((a) => a.id.startsWith("dir:"));
+  const closeOf = (a) => a ? {pos: [a.x + Math.cos(a.yaw) * 2.15, 2.15, a.z - Math.sin(a.yaw) * 2.15], target: [a.x, 0.9, a.z]} : null;
   return {
     overview,
     byRoom,
@@ -165,7 +167,8 @@ function shotList(placed, agents) {
     room1: byRoom.webapp,
     room2: byRoom["orca-manager"],
     room3: byRoom.pantry || byRoom["ai-backend"],
-    close: focus ? {pos: [focus.x + Math.cos(focus.yaw) * 2.15, 2.15, focus.z - Math.sin(focus.yaw) * 2.15], target: [focus.x, 0.9, focus.z]} : {pos: [0, 2, 4], target: [0, 1, 0]},
+    close: closeOf(focus) || {pos: [0, 2, 4], target: [0, 1, 0]},
+    closeDirector: closeOf(directorFocus[0]), closeDirector2: closeOf(directorFocus[1]),
   };
 }
 

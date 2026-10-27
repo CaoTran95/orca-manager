@@ -44,10 +44,10 @@ function xform(bp, ox, oz, rot180, options = {}) {
 function directorSeats(count, width, depth) {
   const out = [], cols = Math.min(4, Math.max(1, count));
   const rowsN = Math.max(1, Math.ceil(Math.max(1, count) / cols));
-  const gapX = width / (cols + 1), gapZ = depth / (rowsN + 1);
+  const gapX = (width - 12) / (cols - 1 || 1), gapZ = (depth - 11) / (rowsN - 1 || 1);
   for (let i = 0; i < count; i++) {
     const col = i % cols, row = Math.floor(i / cols);
-    out.push({role: "dir" + i, x: gapX * (col + 1), z: gapZ * (row + 1), yaw: 0, director: true});
+    out.push({role: "dir" + i, x: cols === 1 ? width / 2 : 6 + gapX * col, z: rowsN === 1 ? depth / 2 : 5.5 + gapZ * row, yaw: 0, director: true});
   }
   return out;
 }

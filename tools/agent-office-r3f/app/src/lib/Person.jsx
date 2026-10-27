@@ -3,21 +3,38 @@ import {useMemo} from "react";
 import {useFrame} from "@react-three/fiber";
 import * as THREE from "three";
 import * as SU from "three/examples/jsm/utils/SkeletonUtils.js";
-import {PI,rnd,filterClip} from "./util.js";
+import {PI,rnd} from "./util.js";
 
 const ARM_RE_W=/(Shoulder|UpperArm|LowerArm|Wrist|Hand|Index|Middle|Ring|Pinky|Thumb|Neck|Head|Chest|Torso)/,ARM_RE_M=/(Shoulder|Arm|Hand|Neck|Head)/;
 const findClip=(clips,n)=>clips.find(c=>c.name===n||c.name.endsWith("|"+n));
-function typingPose(bones, rig) {
+function aimBone(bone, child, target, parent) {
+  if (!bone || !child || !parent) return;
+  const origin = new THREE.Vector3(), childPos = new THREE.Vector3(); bone.getWorldPosition(origin); child.getWorldPosition(childPos);
+  const direction = target.clone().sub(origin).normalize();
+  const currentDirection = childPos.sub(origin).normalize();
+  if (!direction.lengthSq() || !currentDirection.lengthSq()) return;
+  const current = new THREE.Quaternion(); bone.getWorldQuaternion(current);
+  const world = new THREE.Quaternion().setFromUnitVectors(currentDirection, direction).multiply(current);
+  const inv = new THREE.Quaternion(); parent.getWorldQuaternion(inv).invert();
+  bone.quaternion.copy(inv.multiply(world));
+}
+function typingPose(bones, rig, g, m) {
   const names = rig === "w"
     ? {ul:["UpperArmL","UpperArmR"], ll:["LowerArmL","LowerArmR"], h:["HandL","HandR"], chest:"Chest"}
     : {ul:["LeftArm","RightArm"], ll:["LeftForeArm","RightForeArm"], h:["LeftHand","RightHand"], chest:"Spine2"};
-  // Both supplied rigs start in a T pose. Lower the upper arms and bend the
-  // forearms toward the keyboard instead of reusing Interact/Working clips,
-  // whose hands are raised in front of the face.
-  if (bones[names.ul[0]]) bones[names.ul[0]].rotation.set(0, 0, 1.08);
-  if (bones[names.ul[1]]) bones[names.ul[1]].rotation.set(0, 0, -1.08);
-  for (const n of names.ll) if (bones[n]) bones[n].rotation.set(-0.62, 0, 0);
-  for (const n of names.h) if (bones[n]) bones[n].rotation.set(-0.38, 0, 0);
+  m.updateMatrixWorld(true);
+  const aim = (side) => {
+    const upper = bones[names.ul[side ? 1 : 0]], lower = bones[names.ll[side ? 1 : 0]];
+    if (!upper || !lower) return;
+    const shoulder = new THREE.Vector3(); upper.getWorldPosition(shoulder);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(g.quaternion), forward = new THREE.Vector3(0, 0, 1).applyQuaternion(g.quaternion), sign = side ? 1 : -1;
+    const elbow = shoulder.clone().addScaledVector(right, sign * 0.14).addScaledVector(forward, 0.28); elbow.y -= 0.25;
+    const wrist = shoulder.clone().addScaledVector(right, sign * 0.24).addScaledVector(forward, 0.7); wrist.y -= 0.43;
+    aimBone(upper, lower, elbow, upper.parent); m.updateMatrixWorld(true);
+    const hand = bones[names.h[side ? 1 : 0]] || lower.children[0];
+    aimBone(lower, hand, wrist, lower.parent);
+  };
+  aim(0); aim(1);
   if (bones[names.chest]) bones[names.chest].rotation.x = 0.13;
   return {left: bones[names.ll[0]], right: bones[names.ll[1]]};
 }
@@ -30,7 +47,7 @@ function create(tpl,clips,o){
   if(o.mode==="sit"){
     const L=tpl.rig==="w"?{ul:["UpperLegL","UpperLegR"],ll:["LowerLegL","LowerLegR"],a:1.45,b:-1.45}:{ul:["LeftUpLeg","RightUpLeg"],ll:["LeftLeg","RightLeg"],a:1.5,b:-1.4};
     L.ul.forEach(n=>{if(bones[n])bones[n].rotateX(L.a);});L.ll.forEach(n=>{if(bones[n])bones[n].rotateX(L.b);});
-    p.typing = typingPose(bones, tpl.rig);
+    p.typing = typingPose(bones, tpl.rig, g, m);
     if(o.slump){const b=bones.Chest||bones.Spine||bones.Torso;if(b)b.rotateX(0.55);}p.pause=true;
   }else mix.clipAction(findClip(clips,o.mode==="walk"?"Walk":(o.clip||"Idle"))).play(),mix.update(rnd(o.x*3+o.z)*2);
   g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g,true);g.position.y-=bb.min.y;
@@ -43,8 +60,8 @@ function create(tpl,clips,o){
     if (p.mode === "sit" && p.typing) {
       p.phase = (p.phase || 0) + dt * 5;
       const tap = Math.sin(p.phase) * 0.035;
-      if (p.typing.left) p.typing.left.rotation.x = -0.62 + tap;
-      if (p.typing.right) p.typing.right.rotation.x = -0.62 - tap;
+      if (p.typing.left) p.typing.left.rotation.x += tap;
+      if (p.typing.right) p.typing.right.rotation.x -= tap;
     }
   };
   return p;}

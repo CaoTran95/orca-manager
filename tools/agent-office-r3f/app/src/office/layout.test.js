@@ -4,7 +4,7 @@ import {BLUEPRINTS} from "../blueprints/index.js";
 import {placeBuilding} from "./layout.js";
 import {buildWorld, frameOverview} from "./world.js";
 import {DEMO_LAYOUT, demoPayload} from "../model/demo.js";
-import {findPath, pathHitsObstacle} from "../sim/navmesh.js";
+import {findPath, pathHitsObstacle, pointInPoly, distToPoly} from "../sim/navmesh.js";
 
 describe("blueprints", () => {
   it("mỗi phòng một hình và đủ ghế theo cap", () => {
@@ -73,6 +73,10 @@ describe("world routes", () => {
     expect(world.model.directors).toHaveLength(n);
     expect(room.usedSeats.filter((s) => s.director)).toHaveLength(n);
     expect(new Set(room.usedSeats.filter((s) => s.director).map((s) => `${s.x},${s.z}`)).size).toBe(n);
+    for (const seat of room.usedSeats.filter((s) => s.director)) {
+      expect(pointInPoly(seat.x, seat.z, room.poly)).toBe(true);
+      expect(distToPoly(seat.x, seat.z, room.poly)).toBeGreaterThan(0.7);
+    }
     for (const seat of room.usedSeats.filter((s) => s.director)) {
       expect(desks.some((d) => Math.abs(d.x - seat.furn.desk.x) < 0.01 && Math.abs(d.z - seat.furn.desk.z) < 0.01)).toBe(true);
       const start = world.agents.find((a) => a.id === seat.agentId);
