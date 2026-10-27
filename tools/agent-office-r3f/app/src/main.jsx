@@ -38,7 +38,18 @@ if (boot.refresh > 0 && boot.dataJs) {
 }
 function App() {
   const orbit = boot.orbit || {min: 8, max: 400};
-  return <Canvas shadows dpr={[1, 1.5]} camera={{fov: 32, near: 0.4, far: 1400, position: cam.pos}} gl={{antialias: true, powerPreference: "high-performance"}} onCreated={({camera}) => camera.lookAt(cam.target[0], cam.target[1], cam.target[2])}>
+  return <Canvas shadows dpr={[1, 1.5]} camera={{fov: 32, near: 0.4, far: 1400, position: cam.pos}} gl={{antialias: true, powerPreference: "high-performance"}} onCreated={({camera, gl}) => {
+    camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
+    let frames = 0, started = performance.now();
+    const update = () => {
+      const elapsed = Math.max(0.001, performance.now() - started);
+      frames++;
+      window.__RENDER_INFO = {drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, people: boot.world.agents.length, fps: frames * 1000 / elapsed, sampleSeconds: elapsed / 1000};
+      const el = document.getElementById("render-info"); if (el) el.textContent = JSON.stringify(window.__RENDER_INFO);
+      requestAnimationFrame(update);
+    };
+    requestAnimationFrame(update);
+  }}>
     <color attach="background" args={[0xcfdde9]}/>
     <fog attach="fog" args={[0xd3e0ec, 120, 380]}/>
     <hemisphereLight args={[0xffffff, 0xb9b2a6, 1.05]}/>

@@ -19,12 +19,14 @@ function Walker({agent, tpl, clips}) {
     if (!g) return;
     g.position.x = agent.x;
     g.position.z = agent.z;
+    const s = Math.min(1, (g.userData.age = (g.userData.age || 0) + dt) / 0.4);
+    g.scale.setScalar(1 - (1 - s) ** 3);
     const da = Math.atan2(Math.sin(agent.yaw - g.rotation.y), Math.cos(agent.yaw - g.rotation.y));
     g.rotation.y += da * Math.min(1, dt * 8);
   });
   const sit = agent.poseClass === "work" || agent.poseClass === "off" || agent.poseClass === "idle";
   const mode = agent.poseClass === "walk" ? "walk" : sit ? "sit" : "stand";
-  return <group ref={ref} position={[agent.x, 0, agent.z]}>
+  return <group ref={ref} position={[agent.x, 0, agent.z]} scale={0.01}>
     <Person tpl={tpl} clips={clips} x={0} z={0} drive slump={agent.poseClass === "off"} mode={mode}/>
   </group>;
 }
