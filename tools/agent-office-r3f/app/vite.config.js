@@ -6,5 +6,6 @@ import {viteSingleFile} from "vite-plugin-singlefile";
 export default defineConfig({
   plugins:[react(),viteSingleFile()],
   assetsInclude:["**/*.glb"],
-  build:{assetsInlineLimit:100000000,chunkSizeWarningLimit:30000,target:"es2022"}
+  build:{assetsInlineLimit:100000000,chunkSizeWarningLimit:30000,target:"es2022"},
+  test:{environment:"node", include:["src/**/*.test.js"]}
 });
