@@ -6,6 +6,7 @@
 #   scripts/agent-monitor.sh --once
 #   scripts/agent-monitor.sh --watch 5
 #   scripts/agent-monitor.sh --all --feature KEY --detail --json
+#   scripts/agent-monitor.sh --office FILE [--office-engine v1|r3f]
 #   scripts/agent-monitor.sh --self-test
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"

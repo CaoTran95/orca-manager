@@ -72,6 +72,31 @@ def _app_js():
     return "\n".join(_asset("src", name + ".js") for name in SRC_ORDER)
 
 
+def render_office_r3f(payload, refresh_seconds=0, data_js_name="agent-monitor.data.js", layout=None):
+    """Ghép bản R3F (app/dist/index.html) với cùng payload/layout như v1. Không đổi schema.
+
+    Placeholder trong index.html: __R3F_LAYOUT__ __R3F_DATA__ __R3F_REFRESH__ __R3F_DATA_JS__.
+    Trang tự nạp lại <tên>.data.js mỗi N giây (window.__AGENT_MONITOR_DATA), không reload.
+    """
+    refresh = int(refresh_seconds or 0)
+    data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    lay = json.dumps(layout or {"rooms": []}, ensure_ascii=False).replace("</", "<\\/")
+    dist = os.path.join(os.path.dirname(HERE), "agent-office-r3f", "app", "dist", "index.html")
+    with open(dist, encoding="utf-8") as fh:
+        page = fh.read()
+    js_name = (data_js_name or "agent-monitor.data.js").replace('"', "")
+    for token, value in (
+        ("__R3F_LAYOUT__", lay),
+        ("__R3F_DATA__", data),
+        ("__R3F_REFRESH__", str(refresh)),
+        ("__R3F_DATA_JS__", js_name),
+    ):
+        if token not in page:
+            raise RuntimeError("dist/index.html thiếu %s — npm run build trong tools/agent-office-r3f/app" % token)
+        page = page.replace(token, value)
+    return page
+
+
 def render_office(payload, refresh_seconds=0, data_js_name="agent-monitor.data.js", layout=None):
     refresh = int(refresh_seconds or 0)
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")

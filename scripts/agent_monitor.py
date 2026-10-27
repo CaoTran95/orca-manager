@@ -39,6 +39,7 @@ def usage():
         "  scripts/agent-monitor.sh --json          dữ liệu có cấu trúc\n"
         "  scripts/agent-monitor.sh --html FILE     ghi trang HTML (một lần); thêm --watch 5 để ghi lại mỗi 5 giây\n"
         "  scripts/agent-monitor.sh --office FILE   như --html nhưng là văn phòng 3D (mỗi repo một phòng, mỗi session một người ngồi)\n"
+        "  scripts/agent-monitor.sh --office FILE --office-engine v1|r3f   v1 mặc định; r3f là bản React Three Fiber\n"
         "  scripts/agent-monitor.sh --self-test\n"
         "\n"
         "Trong dashboard: / tìm, a tất cả session, s lọc trạng thái, esc xóa lọc, q thoát.\n"
@@ -54,6 +55,7 @@ def parse_args(argv):
         "feature": None,
         "json": False,
         "html": None,
+        "office_engine": "v1",
         "detail": False,
         "self_test": False,
     }
@@ -98,6 +100,11 @@ def parse_args(argv):
                 die("--office cần đường dẫn file, ví dụ --office /tmp/office.html", 2)
             opts["html"] = os.path.abspath(os.path.expanduser(argv[index].strip()))
             opts["office"] = True
+        elif arg == "--office-engine":
+            index += 1
+            if index >= len(argv) or argv[index] not in ("v1", "r3f"):
+                die("--office-engine cần v1 hoặc r3f", 2)
+            opts["office_engine"] = argv[index]
         elif arg == "--self-test":
             opts["self_test"] = True
         elif arg == "--feature":
@@ -1261,8 +1268,10 @@ def write_html(options, rows, warnings, stats, refresh):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     if options.get("office"):
         sys.path.insert(0, os.path.join(ROOT, "tools", "agent-office"))
-        from office import render_office, load_layout
-        page = render_office(payload, refresh, os.path.basename(data_path), load_layout(ROOT))
+        from office import render_office, render_office_r3f, load_layout
+        layout = load_layout(ROOT)
+        renderer = render_office_r3f if options.get("office_engine") == "r3f" else render_office
+        page = renderer(payload, refresh, os.path.basename(data_path), layout)
     else:
         page = render_html(payload, refresh, os.path.basename(data_path))
     for target, text in ((data_path, render_data_js(payload)), (path, page)):
@@ -2022,6 +2031,15 @@ def self_test():
         check("office-escape", "</script><b>x" not in office.split('id="data">', 1)[1].split("</script>", 1)[0])
     except Exception:
         check("office-render", False)
+    try:
+        from office import render_office_r3f
+        r3f = render_office_r3f(sample, 5, "x.data.js", layout)
+        check("office-r3f", "x.data.js" in r3f and "term_1" in r3f and "__R3F_" not in r3f and '"5"' in r3f)
+        chunk = r3f.split('id="office-data">', 1)[1].split("</script>", 1)[0]
+        check("office-r3f-escape", "</script>" not in chunk)
+        check("office-r3f-refresh", 'window.__OFFICE_REFRESH__="5"' in r3f)
+    except Exception:
+        check("office-r3f", False)
     if failures:
         print("self-test failed: " + ", ".join(failures))
         return 1
