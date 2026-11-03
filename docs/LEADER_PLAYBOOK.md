@@ -34,6 +34,7 @@ Skill vận hành dùng bản chính thức của Orca (`orchestration`, `orca-c
    - Giao có giám sát: `orca orchestration run-create --objective "<feature>" --json`, rồi `orca orchestration worker-start --spec "<handoff>" --worktree path:<path> --agent <cursor|codex> --json` (theo quy tắc xen kẽ ở bước 3); chờ bằng `orca orchestration check --wait --types worker_done,escalation,question --json`.
    - Giao đơn giản/không giám sát: dùng `orca-cli` (terminal tới phiên có sẵn bằng `orca terminal send`).
    Không khởi chạy trùng: kiểm tra `orca worktree ps --json` và `orca orchestration worker-list` trước.
+   **Tuân thủ Harness repo (mọi repo)**: handoff phải giữ nguyên mục "Tuân thủ Harness của repo" và nêu "Giai đoạn giao lần này". Lần giao đầu của task nghiệp vụ luôn là Giai đoạn 0 (worker đọc Harness repo, khai báo quy trình/gate + kế hoạch, DỪNG; không sửa production code). Leader không đọc hay diễn giải quy trình repo; khi worker khai báo cần duyệt thì đặt `WAITING_APPROVAL` và chuyển nguyên văn cho user. Chạy `scripts/guard-dispatch.sh <worktree> --handoff <file-spec>` để kiểm tra spec có mục bắt buộc.
    **Xác minh dispatch thật** (chỉ ở EXECUTE): sau khi giao, đối chiếu `orca orchestration worker-list` / `orca terminal list --json` để có worker ID, session/terminal ID, repo, worktree và task khớp với task table; ghi vào task file. Dispatch lỗi => báo lỗi cho user kèm output; Leader không tự chuyển sang coding.
 6. **Theo dõi theo checkpoint** (không đọc log liên tục): khi có `worker_done`/escalation, hoặc khi người dùng yêu cầu. Trạng thái agent lấy bằng `scripts/agent-monitor.sh` (một lần hoặc `--watch 5`), không đọc log và không gọi AI cho mỗi lần refresh. Đọc kết quả giới hạn: `orca orchestration worker-read` / `orca terminal read` với giới hạn nhỏ. Timeout/empty không phải thất bại; không stop/retry khi chưa có bằng chứng tiến trình đã thoát.
 7. **Verify**: xem bên dưới. Chưa đạt -> gửi chỉnh sửa cụ thể bằng `orchestration send` (worker đang chạy có giám sát) hoặc `terminal send` (chỉ khi giao đơn giản không giám sát) thay vì tự sửa.
@@ -41,7 +42,7 @@ Skill vận hành dùng bản chính thức của Orca (`orchestration`, `orca-c
 
 ## Mô hình điều phối nhiều tầng và giới hạn Orca
 
-- Hai mô hình: (a) Leader ở `main` giao thẳng worker (độ sâu 1); (b) Leader giao cho một Claude chạy ở worktree feature, Claude đó tự giao cursor/codex (độ sâu 2). Mặc định là (a). Dùng (b) chỉ khi user mở/giao Claude ở worktree feature.
+- Hai mô hình: (a) Leader ở `main` giao thẳng worker (độ sâu 1); (b) Leader giao cho một Claude chạy ở worktree feature, Claude đó tự giao cursor/codex (độ sâu 2). (a) chỉ khi user yêu cầu rõ ngay trong phiên `main` cho một feature cụ thể. Mặc định cho task mới: `main` chỉ khởi tạo task (record + worktree + tài liệu) rồi dừng; user mở Claude ở worktree feature và đó là mô hình (b) (xem AGENTS.md, "Ranh giới main và worktree feature").
 - Orca giới hạn **Nested worker depth** (Settings → Orchestration trong app Orca; không đổi được bằng CLI). Đã đặt **2** (2026-10-23, user xác nhận) để (b) chạy được. Không nâng lên 3+: thêm tầng tự giao việc làm khó theo dõi, tốn chi phí, khó quy trách nhiệm; worker chỉ implement/review, không điều phối. Tạo Run mới không reset độ sâu của người gọi.
 - Lỗi `nested_worker_depth_exceeded` / `Sub-worker dispatch is not permitted at depth N`: kiểm tra cài đặt trên, không né bằng cách tạo run con. Chưa thể nâng => người ở tầng đó tự làm và ghi rõ "chưa có review độc lập", hoặc Leader giao reviewer từ run của Leader.
 - Lỗi `consumer_fenced`: một terminal đang hành động thay cho phiên khác (vd. gọi `worker-start` trên Run do Leader tạo). Mỗi tầng tạo và dùng Run của chính mình (`run-create` rồi `worker-start --run`), không dùng Run của tầng trên.
@@ -66,6 +67,7 @@ Kiểm tra tối thiểu, ưu tiên rẻ trước:
 - `git -C <worktree> status --short --branch` và `git diff --stat <base>...HEAD` (đúng repo/branch, đúng phạm vi).
 - Chạy lại lệnh test/build chính trong handoff (tự chạy hoặc yêu cầu output thật); ghi lệnh + kết quả.
 - Đọc diff chọn lọc ở file rủi ro cao (contract/API, migration, security), không đọc toàn bộ source.
+- Tuân thủ Harness repo: báo cáo worker có mục 6 (quy trình đã áp dụng, gate đã qua + path bằng chứng, gate chờ duyệt) và bằng chứng tồn tại thật (`test -f`, `git status`). Thiếu khai báo/bằng chứng = chưa tuân thủ: vòng sửa, hoặc `worker-stop` ngay nếu worker đang vượt gate. Leader chỉ kiểm có/không có bằng chứng, không đánh giá nội dung quy trình repo.
 - Tương thích API/dependency giữa các repo trước khi chuyển REVIEW -> DONE.
 - Có runtime verification khi acceptance yêu cầu.
 

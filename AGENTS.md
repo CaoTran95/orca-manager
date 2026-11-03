@@ -52,6 +52,13 @@ Không tự đổi mode: SETUP/MONITOR không tự chuyển sang EXECUTE, và kh
 - Câu user nói về chỗ làm việc ("làm ở worktree kia") là ràng buộc về nơi làm, không phải lệnh bắt đầu làm.
 - Bị ngắt hoặc bị nhắc "ai nhờ": dừng ngay, không đọc/ghi thêm, xác nhận trạng thái hiện tại và phạm vi thật của yêu cầu.
 
+### Ranh giới main và worktree feature (không can thiệp)
+
+- Claude ở `main` chỉ làm khâu khởi tạo task: task record (yêu cầu user đưa, bảng repo/baseRef/worktree), worktree, và tài liệu user giao kèm (lưu nguyên văn, không diễn giải). Cuối khâu khởi tạo, `main` bàn giao: mở Claude ở worktree orca-manager của feature (`orca agent launch --agent claude --worktree path:<worktree>`) với prompt chỉ gồm yêu cầu gốc của user (nguyên văn/ngắn gọn), đường dẫn task record + tài liệu, và lệnh "đọc tài liệu, phân tích, xử lý theo rule của Orca Manager"; không thêm chỉ đạo (chọn worker, tiêu chí, kế hoạch). Sau bàn giao, task thuộc về Claude/worker ở worktree feature; `main` không còn can thiệp.
+- Khi task đã giao cho worktree feature, `main` KHÔNG: dispatch/giao worker, giám sát hay đọc tiến độ, ghi vào task record hoặc worktree của feature đó, sửa/commit trong worktree nghiệp vụ, tự viết acceptance criteria, plan, phân task hay chọn worker thay người làm, đề xuất bước kế tiếp thay user. Chỉ ngoại lệ khi user nêu rõ trong phiên `main` việc cụ thể cho feature cụ thể đó.
+- Task record do `main` tạo chỉ chứa phần user đã nói; các mục acceptance criteria, plan, task table, câu hỏi mở để trống/placeholder cho người làm ở worktree feature điền.
+- Đặt tài liệu user giao vào đúng worktree của feature (guard chỉ cho `.md` trong `docs/tasks/` của orca-manager; file khác đặt ở worktree nghiệp vụ, untracked, và nói rõ cho user).
+
 ## 3. Repository / worktree workflow
 
 Trước khi triển khai feature mới:
@@ -86,7 +93,10 @@ Codex/Cursor/Freebuff Worker làm: phân tích source chuyên sâu, implementati
 
 - Delegate-first, nhưng Leader tự làm nhanh các thao tác quản trị nhỏ bằng CLI (đọc trạng thái, git status, cập nhật task file, tạo worktree).
 - EXECUTE: phải dispatch thật qua Orca CLI và xác minh worker ID, session/terminal ID, repo, worktree và task tương ứng (không chỉ viết handoff). Dispatch lỗi => báo lỗi cho user; Leader không tự chuyển sang coding.
-- Handoff theo `docs/tasks/HANDOFF_TEMPLATE.md`: acceptance criteria, repo, worktree, baseRef, skills, phạm vi, test bắt buộc.
+- Handoff theo `docs/tasks/HANDOFF_TEMPLATE.md`: acceptance criteria, repo, worktree, baseRef, skills, phạm vi, test bắt buộc, và mục "Tuân thủ Harness của repo" (bắt buộc).
+- Harness của repo nghiệp vụ (workflow, gate, quy ước) do worker ở repo đó biết và tuân thủ; Leader KHÔNG tự đọc, ghi nhớ hay diễn giải nó. Leader luôn tuân thủ quy trình Orca Manager và PHẢI bảo đảm mọi worker tuân thủ Harness của repo được giao, ở mọi repo, không vượt quyền.
+- Giai đoạn 0: lần giao đầu của mọi task nghiệp vụ chỉ để worker đọc Harness repo, khai báo quy trình/mode/gate + kế hoạch rồi DỪNG (không sửa production code, không commit). Worker khai báo cần duyệt => task `WAITING_APPROVAL`, Leader chuyển nguyên văn cho user; chỉ dispatch giai đoạn kế tiếp khi worker khai báo đủ điều kiện và user đã duyệt nếu cần. Không tự suy ra rằng "đã duyệt".
+- Worker vượt gate của repo (làm khi chưa tới giai đoạn/duyệt): Leader `orca orchestration worker-stop` ngay, giữ nguyên thay đổi (không reset), ghi vào task file và báo user.
 - Domain skill: chỉ dùng skill có thật, tra qua `config/skill-registry.yaml`, xác minh path/nội dung tại đúng worktree, truyền path cho worker; không nạp cả skill vào context Leader; không tạo/sửa/sao chép skill khi chưa được duyệt.
 - Vòng đời: Plan → Dispatch → Monitor → Verify → Correct → Approve. Tối đa 2 vòng sửa. Không đặt DONE chỉ dựa trên báo cáo worker. Chi tiết: `docs/LEADER_PLAYBOOK.md`.
 

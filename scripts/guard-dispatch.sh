@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Read-only preflight trước khi giao việc cho worker (Codex/Cursor/Freebuff): Worker Isolation.
-# Dùng: guard-dispatch.sh <worktree-path> [--kind business|harness]
+# Dùng: guard-dispatch.sh <worktree-path> [--kind business|harness] [--handoff <file>]
+#   --handoff: từ chối nếu spec thiếu mục "Tuân thủ Harness của repo" hoặc dòng "Giai đoạn giao lần này".
 #   Từ chối nếu path là:
 #     - checkout chính của Orca Manager (main) hoặc của bất kỳ repo nghiệp vụ đã đăng ký trong Orca;
 #     - không phải linked worktree, hoặc detached HEAD;
@@ -10,11 +11,16 @@
 # Test: ORCA_GUARD_PRIMARY_PATHS="p1:p2" thay cho `orca repo list`.
 # Exit 0 = được giao; 1 = bị từ chối; 2 = lỗi sử dụng.
 set -uo pipefail
-path=""; kind=business
-while [ $# -gt 0 ]; do case "$1" in --kind) shift; kind=${1:-};; -*) echo "usage: $0 <worktree-path> [--kind business|harness]" >&2; exit 2;; *) path=$1;; esac; shift; done
+path=""; kind=business; handoff=""
+while [ $# -gt 0 ]; do case "$1" in --kind) shift; kind=${1:-};; --handoff) shift; handoff=${1:-};; -*) echo "usage: $0 <worktree-path> [--kind business|harness] [--handoff <file>]" >&2; exit 2;; *) path=$1;; esac; shift; done
 [ -n "$path" ] && [ -d "$path" ] || { echo "dispatch: thiếu hoặc sai worktree path" >&2; exit 2; }
 case "$kind" in business|harness) ;; *) echo "dispatch: --kind phải là business|harness" >&2; exit 2;; esac
 deny(){ echo "dispatch: TỪ CHỐI — $1" >&2; exit 1; }
+if [ -n "$handoff" ]; then
+  [ -f "$handoff" ] || { echo "dispatch: --handoff không phải file: $handoff" >&2; exit 2; }
+  grep -Fq "Tuân thủ Harness của repo" "$handoff" || deny "handoff thiếu mục \"Tuân thủ Harness của repo\" (HANDOFF_TEMPLATE.md)"
+  grep -Fq "Giai đoạn giao lần này" "$handoff" || deny "handoff thiếu dòng \"Giai đoạn giao lần này\" (mặc định GĐ0 cho lần giao đầu)"
+fi
 
 real=$(cd "$path" && pwd -P)
 top=$(git -C "$real" rev-parse --show-toplevel 2>/dev/null) || deny "$real không phải git worktree"
