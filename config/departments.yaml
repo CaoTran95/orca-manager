@@ -123,3 +123,10 @@ departments:
     harness_rules: []
     skills: []
     status: active
+  - id: research-lab
+    name: research-lab
+    repos: [research-lab]
+    scope: "research - Phòng Nghiên cứu: mỗi thư mục con là một đề tài (ecommerce, ...); research-lab-project là project quản lý của phòng"
+    harness_rules: []
+    skills: []
+    status: active
