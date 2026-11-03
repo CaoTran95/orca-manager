@@ -7,7 +7,7 @@ Quy tắc ràng buộc nằm ở [`AGENTS.md`](AGENTS.md) (nguồn duy nhất); 
 ## Cách hoạt động
 
 - **Leader (Claude)** lập kế hoạch, giao việc, theo dõi, kiểm chứng, quyết định.
-- **Worker (Codex/Cursor/Freebuff)** làm việc trong linked worktree `feat/<feature-key>`. Worker mới ưu tiên Cursor, nhiều worker thì xen kẽ Cursor/Codex; Freebuff dùng khi được chỉ định hoặc khi hai agent kia không khả dụng.
+- **Worker (Codex/Cursor/Freebuff)** làm việc trong linked worktree `feat/<feature-key>`. Worker mới chọn theo bậc model (Cursor Auto → Codex → Haiku) tùy độ khó/chi phí, xem `config/model-routing.yaml`; Freebuff dùng khi được chỉ định hoặc khi hai agent kia không khả dụng.
 - Mỗi tính năng có một **task record** trong `docs/tasks/`, tạo trước khi triển khai. Chỉ đặt `DONE` khi có bằng chứng kiểm chứng.
 - **Harness chỉ sửa ở `main`.** Ở `feat/*` chỉ được ghi `docs/tasks/` của chính tính năng đó.
 - Worktree mới chỉ tạo từ `baseRef` đã `verified` trong `config/repositories.yaml`.

@@ -4,7 +4,8 @@
 # - model/effort null = kế thừa cấu hình của agent (Cursor, Codex).
 # - Không dùng Opus mặc định: policy.forbid_models; override cần reason + approved_by.
 # Chỉ sửa file này tại Orca Manager/main.
-version: 1
+# v2 (2026-11-03): thêm workers.models (model theo bậc), selection (chọn theo độ khó/chi phí). Task đang chạy giữ nguyên, chỉ áp dụng cho task mới.
+version: 2
 defaults:
   project_director:  {agent: claude, model: sonnet, effort: high, managed_by: user}
   department_lead:   {agent: claude, model: sonnet, effort: high}
@@ -12,16 +13,31 @@ defaults:
   verifier:          {agent: claude, model: sonnet, effort: high}
   reporting_worker:  {agent: claude, model: haiku,  effort: low}
 workers:
-  rotation: [cursor, codex]        # xen kẽ: #1 cursor, #2 codex, #3 cursor... (AGENTS.md mục 5)
+  rotation: [cursor, codex]        # THỨ TỰ ƯU TIÊN (không còn xen kẽ): cursor trước, codex sau (AGENTS.md mục 5)
   catalog:
     cursor:   {dispatchable: true,  model: null, effort: null}
     codex:    {dispatchable: true,  model: null, effort: {implement: medium, review: high, security: high}}
     freebuff: {dispatchable: false, when: [user_requested, primary_unavailable]}   # không có trong --agent của Orca
   fallback_chain: [cursor, codex, freebuff]
+  # Model theo bậc. id lấy từ ~/.codex/models_cache.json và `cursor-agent --list-models` (kiểm 2026-11-03);
+  # PHẢI kiểm lại khả dụng trước khi dùng (xem policy.verify_model_available). max_effort là trần, không phải mặc định.
+  models:
+    cursor_auto:  {agent: cursor, model: auto,           effort: null,     use: [implementation_main]}
+    codex_terra:  {agent: codex,  model: gpt-6.1-terra,  max_effort: medium, use: [code, bugfix, research]}
+    codex_luna:   {agent: codex,  model: gpt-5.6-luna,   alt_model: gpt-6-luna, max_effort: medium, use: [simple_task, code_by_spec, test, data_processing]}
+    haiku:        {agent: claude, model: haiku,          max_effort: low,  use: [mechanical, evidence_collection, data_normalization]}
+selection:
+  order: [cursor_auto, codex_terra, codex_luna, haiku]   # chọn theo độ khó, chi phí, khả năng thực thi
+  cheap_models: [codex_luna, haiku]                       # chỉ giao khi thỏa cheap_model_requires
+  cheap_model_requires: [clear_instructions, verifiable_pass_fail, low_risk]
+  worker_rules: [report_out_of_scope, no_design_change, no_done_without_evidence]
+  leader_owns: [review, acceptance, escalation]
+  optimize: total_task_cost      # không chỉ giá token (tính cả làm lại, review, rủi ro)
 overrides: []
 # Mẫu override (phải có reason và approved_by):
 #  - {scope: {department: android-app}, role: worker, agent: codex, reason: "...", approved_by: user}
 policy:
   forbid_models: [opus]
+  verify_model_available: true      # kiểm model có thật trong công cụ trước khi dùng; không có thì leo bậc kế, ghi lý do
   verify_effective_launch: true     # ghi launch.requested và launch.effective vào task record
   valid_efforts: [low, medium, high, xhigh, max]

@@ -33,6 +33,7 @@ Gửi cho worker (Codex/Cursor/Freebuff). Giữ ngắn; không dán lịch sử 
 - Sửa Harness của Orca Manager (AGENTS.md, CLAUDE.md, config/, scripts/, playbook, templates, management skills). Thấy Harness lỗi: báo Leader, không tự sửa.
 - Sửa ngoài phạm vi; reset/force-push/xóa worktree; merge vào branch bảo vệ; commit .env/credential.
 - Đổi kiến trúc hoặc API contract: dừng và escalate.
+- Gặp vấn đề ngoài phạm vi/lỗi ngoài danh sách đã nêu: DỪNG và báo nguyên văn; không tự đổi thiết kế, không báo hoàn thành khi thiếu bằng chứng (lệnh đã chạy + exit code + log).
 
 ## Test/build bắt buộc
 - `<lệnh>` (nếu không chạy được, nêu lý do)

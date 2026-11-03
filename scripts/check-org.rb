@@ -59,6 +59,17 @@ rot.each do |a|
 end
 Array(w["fallback_chain"]).each { |a| err.("ROUTING_FALLBACK_UNKNOWN", "fallback #{a}: không có trong catalog") unless cat[a] }
 err.("ROUTING_FREEBUFF", "freebuff phải dispatchable=false") if cat["freebuff"].is_a?(Hash) && cat["freebuff"]["dispatchable"] == true
+wm = w["models"].is_a?(Hash) ? w["models"] : {}
+wm.each do |k, m|
+  next err.("ROUTING_MODEL_ENTRY", "workers.models.#{k} không phải object") unless m.is_a?(Hash)
+  err.("ROUTING_MODEL_AGENT", "workers.models.#{k}: agent #{m["agent"].inspect} không có trong catalog") unless m["agent"] == "claude" || cat[m["agent"]]
+  err.("ROUTING_MODEL_ID", "workers.models.#{k}: thiếu model") if m["model"].to_s.empty?
+  err.("ROUTING_FORBIDDEN_MODEL", "workers.models.#{k}: model #{m["model"].inspect} bị cấm") if forbid.include?(m["model"].to_s.downcase)
+  me = m["max_effort"]
+  err.("ROUTING_BAD_EFFORT", "workers.models.#{k}: max_effort #{me.inspect} không hợp lệ") if me && !efforts.include?(me.to_s)
+end
+sel = mr["selection"].is_a?(Hash) ? mr["selection"] : {}
+(Array(sel["order"]) + Array(sel["cheap_models"])).uniq.each { |k| err.("ROUTING_SELECTION_UNKNOWN", "selection tham chiếu #{k} không có trong workers.models") unless wm[k] }
 Array(mr["overrides"]).each_with_index do |o, i|
   next err.("ROUTING_OVERRIDE", "overrides[#{i}] không phải object") unless o.is_a?(Hash)
   %w[scope role reason approved_by].each { |k| err.("ROUTING_OVERRIDE_FIELD", "overrides[#{i}] thiếu #{k}") if o[k].to_s.empty? }
