@@ -9,7 +9,7 @@ Gửi cho worker (Codex/Cursor/Freebuff). Giữ ngắn; không dán lịch sử 
   Đã xác minh: repo, branch, path, `git status` sạch/ghi chú thay đổi sẵn có.
 - Giai đoạn giao lần này: <GĐ0 (mặc định cho lần giao đầu) | tên giai đoạn kế tiếp, kèm lý do được phép (user đã duyệt / worker đã khai báo đủ điều kiện)>
 
-## Tuân thủ Harness của repo (BẮT BUỘC, giữ nguyên mục này)
+## Tuân thủ Harness của repo (BẮT BUỘC, giữ nguyên mục này; repo không có Harness: thay cả mục và dòng "Giai đoạn giao lần này" bằng một dòng "Harness repo: không có")
 - Worker tự đọc và tuân thủ TOÀN BỘ Harness của repo/worktree được giao (CLAUDE.md, AGENTS.md, rules, skills, workflow, quy ước commit/test/verify). Leader không nhúng hay diễn giải quy trình repo ở đây.
 - Quy trình repo xung đột với handoff này thì quy trình repo thắng; báo Leader chỗ xung đột.
 - Gate/duyệt nào repo yêu cầu (vd. duyệt plan, test viết trước) thì worker DỪNG tại gate và báo Leader (escalation); không tự vượt, không coi im lặng là đã duyệt.
