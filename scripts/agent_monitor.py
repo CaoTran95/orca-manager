@@ -17,6 +17,8 @@ STATUS_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{1,31}$")
 FEATURE_RE = re.compile(r"(?m)^- Feature key:\s*(\S+)\s*$")
 CLI_CALLS = 0
 BUCKET_ORDER = {"WORKING": 0, "WAITING": 1, "INTERRUPTED": 2, "UNKNOWN": 3, "COMPLETED": 4}
+STALE_COMPLETED_SECONDS = 24 * 3600
+SETTLED_WORKER_TOKENS = {"succeeded", "failed", "stopped", "abandoned", "cancelled", "canceled"}
 ATTENTION = {"WORKING", "WAITING", "INTERRUPTED", "UNKNOWN"}
 WORKING_TOKENS = {"working", "running"}
 WAITING_TOKENS = {"waiting", "blocked", "stalled", "queued"}
@@ -947,6 +949,23 @@ def task_fields(task):
     status = ", ".join(dict.fromkeys(statuses)) if statuses else None
     return ids, status
 
+def parse_updated(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S").timestamp()
+    except ValueError:
+        return None
+
+def is_stale_completed(row, now=None, show_all=False):
+    if row["bucket"] != "COMPLETED":
+        return False
+    stamp = row.get("updated_epoch")
+    if stamp is None:
+        # Không có mốc thời gian: coi là cũ, chỉ hiện khi --all.
+        return not show_all
+    return (now or datetime.now().timestamp()) - stamp > STALE_COMPLETED_SECONDS
+
 def classify_row(row):
     pane, activity, worker, interrupted = split_activity(row.get("Activity"))
     if pane:
@@ -963,6 +982,13 @@ def classify_row(row):
         bucket = "INTERRUPTED"
     elif agent_status == "COMPLETED":
         bucket = "COMPLETED"
+    elif (
+        isinstance(worker, str)
+        and worker.strip().casefold() in SETTLED_WORKER_TOKENS
+        and (row.get("TerminalStatus") or "UNKNOWN") != "CONNECTED"
+    ):
+        bucket = "COMPLETED"
+        agent_status = "COMPLETED"
     else:
         bucket = "UNKNOWN"
     task_ids, task_status = task_fields(row.get("Task"))
@@ -982,6 +1008,7 @@ def classify_row(row):
         "interrupted": interrupted,
         "session": cell(row.get("Session")),
         "updated": cell(row.get("Updated")),
+        "updated_epoch": parse_updated(row.get("Updated")),
         "bucket": bucket,
     }
 
@@ -1001,9 +1028,12 @@ def visible_rows(rows, show_all, feature):
 
 def select_rows(rows, show_all, feature, repo, query, status):
     matched = []
+    now = datetime.now().timestamp()
     needle = (query or "").strip().casefold()
     repo_needle = (repo or "").strip().casefold()
     for row in rows:
+        if is_stale_completed(row, now, show_all):
+            continue
         if feature and not feature_match(row["feature"], feature):
             continue
         if repo_needle and repo_needle not in row["repository"].casefold():
@@ -1139,7 +1169,22 @@ def status_text(row):
     return "  ".join(parts)
 
 def sort_rows(rows):
+    # Feature đang chạy lên đầu: hạng của nhóm (repo, feature) = bucket tốt nhất trong nhóm.
+    best = {}
+    for row in rows:
+        if row["feature"] in ("", "-"):
+            continue
+        key = (row["repository"], row["feature"])
+        best[key] = min(best.get(key, 9), BUCKET_ORDER.get(row["bucket"], 9))
+    def group_rank(row):
+        own = BUCKET_ORDER.get(row["bucket"], 9)
+        if row["feature"] in ("", "-"):
+            return own
+        return best[(row["repository"], row["feature"])]
     return sorted(rows, key=lambda row: (
+        group_rank(row),
+        0 if row["feature"] not in ("", "-") else 1,
+        row["feature"],
         BUCKET_ORDER.get(row["bucket"], 9),
         row["repository"],
         row["worktree"],
@@ -1720,6 +1765,7 @@ if TEXTUAL:
 
 
 def self_test():
+    NOW_MS = int(time.time() * 1000)
     failures = []
     def check(name, cond):
         if not cond:
@@ -1750,9 +1796,9 @@ def self_test():
                 "branch": "refs/heads/feat/translate-ai",
                 "displayName": "feat-translate-ai",
                 "agents": [
-                    {"agentType": "claude", "state": "working", "updatedAt": 1792552592832},
-                    {"agentType": "claude", "state": "done", "updatedAt": 1792552592832},
-                    {"agentType": "cursor", "state": "done", "updatedAt": 1792552590000, "taskTitle": "T2 Hermes: tách code"},
+                    {"agentType": "claude", "state": "working", "updatedAt": (NOW_MS - 0)},
+                    {"agentType": "claude", "state": "done", "updatedAt": (NOW_MS - 0)},
+                    {"agentType": "cursor", "state": "done", "updatedAt": (NOW_MS - 2832), "taskTitle": "T2 Hermes: tách code"},
                 ],
             },
             {
@@ -1760,21 +1806,21 @@ def self_test():
                 "path": "/wt/hermes",
                 "branch": "refs/heads/feat/case9b-marketing-processing",
                 "displayName": "case9b-marketing-processing",
-                "agents": [{"agentType": "codex", "state": "done", "updatedAt": 1792552592832, "taskTitle": "không dùng khi đã có id"}],
+                "agents": [{"agentType": "codex", "state": "done", "updatedAt": (NOW_MS - 0), "taskTitle": "không dùng khi đã có id"}],
             },
             {
                 "repo": "Orca Manager",
                 "path": "/wt/main",
                 "branch": "refs/heads/main",
                 "displayName": "main",
-                "agents": [{"agentType": "claude", "state": "done", "updatedAt": 1792552500000}],
+                "agents": [{"agentType": "claude", "state": "done", "updatedAt": (NOW_MS - 92832)}],
             },
         ],
         "terminals": [
-            {"handle": "term_11111111-1111-1111-1111-111111111111", "agentIdentity": "claude", "worktreePath": "/wt/ai", "lastOutputAt": 1792552591000},
+            {"handle": "term_11111111-1111-1111-1111-111111111111", "agentIdentity": "claude", "worktreePath": "/wt/ai", "lastOutputAt": (NOW_MS - 1832)},
             {"handle": "term_22222222-2222-2222-2222-222222222222", "agentIdentity": "claude", "worktreePath": "/wt/ai", "connected": True},
-            {"handle": "term_33333333-3333-3333-3333-333333333333", "agentIdentity": "cursor", "worktreePath": "/wt/ai", "lastOutputAt": 1792552592000},
-            {"handle": handle, "agentIdentity": "codex", "worktreePath": "/wt/hermes", "lastOutputAt": 1792552592832},
+            {"handle": "term_33333333-3333-3333-3333-333333333333", "agentIdentity": "cursor", "worktreePath": "/wt/ai", "lastOutputAt": (NOW_MS - 832)},
+            {"handle": handle, "agentIdentity": "codex", "worktreePath": "/wt/hermes", "lastOutputAt": (NOW_MS - 0)},
             {"handle": other, "agentIdentity": "codex", "worktreePath": "/wt/main"},
             {"handle": "term_shell", "agentIdentity": None, "worktreePath": "/wt/ai"},
         ],
@@ -1791,7 +1837,7 @@ def self_test():
                 "projection": {
                     "provider": {"id": "codex"},
                     "stage": {"activity": "done", "worker": "succeeded", "dispatch": "completed"},
-                    "liveness": {"observedAt": 1792552592832},
+                    "liveness": {"observedAt": (NOW_MS - 0)},
                     "workspace": {"id": "repo::/wt/hermes"},
                 },
             },
@@ -1876,6 +1922,15 @@ def self_test():
     attention = visible_rows(classified, False, None)
     check("default-hides-completed", attention and all(row["bucket"] != "COMPLETED" for row in attention))
     check("all-shows-completed", any(row["bucket"] == "COMPLETED" for row in visible_rows(classified, True, None)))
+    old_done = classify_row({"Origin": "manual", "Agent": "claude", "Repository": "r", "Worktree": "w", "Feature": "old", "Task": "-", "Session": "s_old", "Activity": "pane:done", "Updated": "2000-01-01 00:00:00", "TerminalStatus": "UNKNOWN"})
+    check("stale-completed-hidden", not visible_rows([old_done], True, None))
+    mix = [
+        {"repository": "a", "feature": "f-done", "bucket": "COMPLETED", "worktree": "w", "agent": "x", "session": "1"},
+        {"repository": "a", "feature": "f-run", "bucket": "WAITING", "worktree": "w", "agent": "x", "session": "2"},
+        {"repository": "a", "feature": "f-run", "bucket": "WORKING", "worktree": "w", "agent": "y", "session": "3"},
+        {"repository": "a", "feature": "f-wait", "bucket": "WAITING", "worktree": "w", "agent": "x", "session": "4"},
+    ]
+    check("running-feature-first", [r["session"] for r in sort_rows(mix)][:2] == ["3", "2"] and sort_rows(mix)[-1]["feature"] == "f-done")
     filtered = visible_rows(classified, True, "translate-ai")
     check("feature-filter", filtered and all(row["feature"] == "translate-ai" for row in filtered))
     unknown = classify_row({
