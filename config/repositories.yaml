@@ -138,6 +138,14 @@ repositories:
     baseRef: main
     status: verified
     notes: Phòng nghiên cứu (Desktop/android/hermes/research-lab), mỗi thư mục con là một đề tài (ecommerce, ...). research-lab-project là project quản lý của phòng. Không có remote; dùng main cục bộ. Đăng ký 2026-11-03 theo yêu cầu user.
+  - id: portal-web
+    name: bidu-portal-web
+    selector: name:bidu-portal-web
+    remote: git@gitlab.com:bithumb.vn/bidu-portal-web.git
+    kind: frontend
+    baseRef: origin/develop
+    status: needs-confirmation
+    notes: Đăng ký 2026-11-06 theo yêu cầu user. Remote có develop, master (origin/HEAD), feat/ai-pricing. baseRef origin/develop là đề xuất theo quy ước các repo bidu; chưa verified vì repo chưa được clone/đăng ký trong Orca. Hỏi user xác nhận baseRef rồi đặt verified.
   - id: orca-manager
     name: Orca Manager
     selector: name:Orca Manager

@@ -130,3 +130,10 @@ departments:
     harness_rules: []
     skills: []
     status: active
+  - id: portal-web
+    name: bidu-portal-web
+    repos: [portal-web]
+    scope: "frontend - bidu-portal-web (chi tiết theo harness của repo)"
+    harness_rules: []
+    skills: []
+    status: needs-confirmation
