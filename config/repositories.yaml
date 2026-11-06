@@ -144,8 +144,8 @@ repositories:
     remote: git@gitlab.com:bithumb.vn/bidu-portal-web.git
     kind: frontend
     baseRef: origin/develop
-    status: needs-confirmation
-    notes: Đăng ký 2026-11-06 theo yêu cầu user. Remote có develop, master (origin/HEAD), feat/ai-pricing. baseRef origin/develop là đề xuất theo quy ước các repo bidu; chưa verified vì repo chưa được clone/đăng ký trong Orca. Hỏi user xác nhận baseRef rồi đặt verified.
+    status: verified
+    notes: Đăng ký 2026-11-06 theo yêu cầu user; user xác nhận baseRef origin/develop (2026-11-06). Remote có develop, master (origin/HEAD), feat/ai-pricing. Clone tại Desktop/android/bidu-portal-web.
   - id: orca-manager
     name: Orca Manager
     selector: name:Orca Manager

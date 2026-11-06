@@ -136,4 +136,4 @@ departments:
     scope: "frontend - bidu-portal-web (chi tiết theo harness của repo)"
     harness_rules: []
     skills: []
-    status: needs-confirmation
+    status: active
