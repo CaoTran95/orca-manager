@@ -1,6 +1,6 @@
 # Task: Xây dựng phòng chuyên gia AI thường trực trong ORCA bằng MausBot
 
-- Status: IN_PROGRESS
+- Status: REVIEW
 - Feature key: mausbot-expert-room
 - Created: 2026-11-11
 - Updated: 2026-11-11
@@ -54,6 +54,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: `orca orchestration worker-start ... --json` → `task_650020d18f87`, `ctx_276b7de8f83c`, `term_a9a4c619-104c-4392-9d4f-8f7291dd69b1`, `turn_started`.
 - Kết quả: T1 đang IN_PROGRESS; chưa có production change.
 - Việc tiếp theo: Chờ `worker_done`/escalation; review bằng chứng và cập nhật gate.
+
+### 2026-11-11 17:16 ICT
+
+- Đã làm: Xác minh tên CLI đúng là `openmausbot` (không phải `mausbot`).
+- Bằng chứng/command: `openmausbot --version` → `0.1.152`; `openmausbot status --json` → environment `Androids-Mac-mini.local`; `openmausbot doctor --json` → `ok: true`, endpoint `http://127.0.0.1:8799`, app `openmausbot`; `openmausbot bots --json` → 6 Bot hiện có; `openmausbot team apply --help` → hỗ trợ YAML/JSON và `--dry-run`/`--check`.
+- Kết quả: CLI và server dùng được cho kiểm tra; chưa chứng minh quyền ghi/Admin, chưa chạy `team apply`, chưa cài skill hay tạo Bot mới.
+- Việc tiếp theo: Xác định nguồn/commit/licence và toàn bộ tài nguyên của 5 upstream repo; sau đó kiểm tra quyền MausBot bằng dry-run/check hợp lệ trước mọi apply.
 
 ## Changes
 
