@@ -1,0 +1,80 @@
+# Task: Xây dựng phòng chuyên gia AI thường trực trong ORCA bằng MausBot
+
+- Status: IN_PROGRESS
+- Feature key: mausbot-expert-room
+- Created: 2026-11-11
+- Updated: 2026-11-11
+- Owner: AI / user
+
+## Request
+
+Nghiên cứu và triển khai một phòng chuyên gia AI thường trực trong ORCA bằng các Bot thường trực của MausBot, sử dụng nguyên bản 100% skills và tài nguyên từ năm repository upstream do người dùng chỉ định: MarketingSkills, Web Asset Generator, JTBD Skills, Jobs to Be Done Claude Skill và Interview to JTBD. Phải nghiên cứu đầy đủ cấu trúc, dependencies, scripts, references, assets, hướng dẫn, phiên bản/commit, giấy phép và khả năng tương thích; thiết kế ánh xạ skill → Bot dựa trên năng lực thực tế; khảo sát CLI/API/quyền MausBot; triển khai chỉ khi đủ quyền và điều kiện an toàn; kiểm thử skill, huy động đa dự án, session/worktree độc lập, bàn giao và tái sử dụng. Không sửa skill gốc, không bypass xác thực, không tuyên bố đạt 100% khi còn thiếu kiểm chứng.
+
+## Repositories and worktrees
+
+| Repo | baseRef | Branch | Worktree path | Status |
+| --- | --- | --- | --- | --- |
+| Orca Manager | main | feat/mausbot-expert-room | /Users/android/orca/workspaces/Orca Manager/mausbot-expert-room | ready |
+| research-lab | main | feat/mausbot-expert-room | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | ready |
+
+## Tasks
+
+| Task ID | Repo | Worktree | Worker/session | Depends on | Status | Evidence | Commit/MR |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a9a4c619-104c-4392-9d4f-8f7291dd69b1 · dispatch ctx_276b7de8f83c | none | IN_PROGRESS | Giai đoạn 0 đã accepted/turn_started; worker đọc harness và lập kế hoạch | |
+
+## Acceptance criteria
+
+- [ ] Worker hoàn tất Giai đoạn 0, nêu rõ harness/mode/gate và kế hoạch; chưa sửa production code.
+- [ ] Nghiên cứu đầy đủ năm repository upstream, provenance commit/giấy phép/tài nguyên/dependencies và bảng skill → Bot → kiểm thử.
+- [ ] Xác minh thực tế CLI/API/quyền MausBot; không bypass Admin/auth và phân biệt PASS, BLOCKED, NOT_TESTED.
+- [ ] Chỉ triển khai cấu hình/tích hợp được phép, bảo toàn skill nguyên bản và có hướng dẫn cài đặt/cập nhật/huy động.
+- [ ] Có bằng chứng kiểm thử runtime và kiểm thử session/worktree đa dự án; phần chưa hoàn tất được nêu rõ.
+
+## Plan
+
+- [ ] Giai đoạn 0: đọc harness repo và xác định quyền.
+- [ ] Nghiên cứu upstream và MausBot.
+- [ ] Thiết kế phòng chuyên gia và kế hoạch tích hợp.
+- [ ] Xin/ghi nhận gate nếu cần, rồi triển khai phần đủ điều kiện.
+- [ ] Kiểm thử, review độc lập và nghiệm thu.
+
+## Progress
+
+### 2026-11-11
+
+- Đã làm: Xác minh Orca Manager là repo manager; baseRef `main` verified; chưa có task trùng.
+- Bằng chứng/command: `scripts/check-config.sh` → `problems=0`; `git status --short --branch` → `main...origin/main [ahead 2]`.
+- Kết quả: Tạo task record; chưa triển khai code hay thay đổi skill upstream.
+- Việc tiếp theo: Worker Codex hoàn tất Giai đoạn 0 trong research-lab; sau đó review kế hoạch trước khi cho phép nghiên cứu/triển khai tiếp.
+
+### 2026-11-11 17:11 ICT
+
+- Đã làm: Tạo worktree research-lab `/Users/android/orca/workspaces/research-lab/mausbot-expert-room` từ `main`; guard dispatch business PASS; tạo Run `run_45dde2bbb183`; giao T1 cho Codex.
+- Bằng chứng/command: `orca orchestration worker-start ... --json` → `task_650020d18f87`, `ctx_276b7de8f83c`, `term_a9a4c619-104c-4392-9d4f-8f7291dd69b1`, `turn_started`.
+- Kết quả: T1 đang IN_PROGRESS; chưa có production change.
+- Việc tiếp theo: Chờ `worker_done`/escalation; review bằng chứng và cập nhật gate.
+
+## Changes
+
+- Chưa có thay đổi production.
+
+## Validation
+
+~~~text
+Command: scripts/check-config.sh
+Result: problems=0; 4 ownership warnings đã tồn tại, không liên quan task này.
+~~~
+
+## Decisions and notes
+
+- Quyết định: bắt đầu bằng nghiên cứu và Giai đoạn 0; không suy đoán MausBot có API/team apply nếu chưa khảo sát runtime.
+- Lý do: yêu cầu cấm bypass xác thực và cấm tuyên bố hỗ trợ 100% khi chưa kiểm chứng.
+
+## Handoff
+
+- Commits:
+- Remote/MR:
+- Untracked hoặc local changes:
+- Blockers: Chưa xác định repository mã nguồn/cấu hình MausBot trong registry; worker phải khảo sát môi trường hợp lệ.
+- Next step: Worker lập kế hoạch và báo cáo gate trước khi sửa.
