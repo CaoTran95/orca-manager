@@ -27,7 +27,7 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 | T4 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_4c18eb93b8f5 | T3 | DONE | `ecommerce/vendor/openmausbot-upstreams/2026-11-12`, `ecommerce/fixtures/t4-vendored-complete-team.yaml`, `ecommerce/reports/t4-vendored-upstreams.md`; 956 paths/66 entrypoints; dry-run 0, check 6 | |
 | T5 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_ee3e80bd4b51 | T4 | DONE | `ecommerce/reports/t5-live-apply.md`; exact fixture applied once; 8 created, 0 changed/deleted; post-state 12 bots/1 room; runtime skill execution NOT_TESTED | |
 | T6 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_5f9927524d59 | T5 | DONE | Runtime matrix `ecommerce/reports/t6-runtime-validation.md`: 58 PASS, 7 BLOCKED, 1 NOT_TESTED, 0 FAIL; post-state unchanged | |
-| T7 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_d2e9bd0370e2 | T6 | IN_PROGRESS | Dependency-specific temp tests and multi-session/project isolation probe; `input_accepted` + `turn_started` | |
+| T7 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_d2e9bd0370e2 | T6 | DONE | `ecommerce/reports/t7-dependency-isolation.md`; calculator PASS, Pillow asset scripts PASS in temp, isolation NOT_TESTED by CLI contract | |
 
 ## Acceptance criteria
 
@@ -144,6 +144,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: worker `ctx_d2e9bd0370e2`, terminal `term_a6f693b1-1b4a-47c5-80f7-bd32877945fe`, `input_accepted` + `turn_started`.
 - Kết quả: T7 đang chạy; không apply/config/resource mutation.
 - Việc tiếp theo: Chờ report T7 và verify cleanup/post-state.
+
+### 2026-11-12 15:20 ICT
+
+- Đã làm: Review T7 report; dependency-specific tests and cleanup evidence verified; report committed as `dc225c6` in research-lab.
+- Bằng chứng/command: JTBD calculator → `completed`, 2 synthetic records; Pillow 11.3.0/checker exit 0; favicon 7 files and OG 3 files validated in `/tmp`, cleanup PASS; `openmausbot help run` shows no cwd/worktree/project selector.
+- Kết quả: T7 DONE. Multi-project/worktree reuse is `NOT_TESTED`, not inferred, because supported CLI requires sending a job and lacks an isolation selector.
+- Việc tiếp theo: Nghiệm thu với caveat; không tuyên bố 100% do loader trace và isolation còn chưa chứng minh.
 
 ### 2026-11-12 08:45 ICT
 
