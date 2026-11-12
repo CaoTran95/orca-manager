@@ -1,0 +1,78 @@
+# Task: Xây dựng Expert Factory nhận GitHub repo và sinh Bot chuyên gia
+
+- Status: IN_PROGRESS
+- Feature key: mausbot-expert-factory
+- Created: 2026-11-12
+- Updated: 2026-11-12
+- Owner: AI / user
+
+## Request
+
+Xây dựng cơ chế để khi người dùng đưa một GitHub repository vào, hệ thống phân tích
+đầy đủ cấu trúc, skills, scripts, dependencies, references, assets, license và quy
+trình của repo; sau đó tạo hồ sơ chuyên gia, mapping tài nguyên nguyên bản, fixture
+MausBot và quy trình log để Bot thường trực có thể được huy động vào các phòng/dự án.
+Không sửa nội dung upstream và không tự apply Bot mới khi chưa qua kiểm tra an toàn.
+
+## Repositories and worktrees
+
+| Repo | baseRef | Branch | Worktree path | Status |
+| --- | --- | --- | --- | --- |
+| mausbot-expert-room (Orca repo `0dc6a58c-89b7-4572-bb00-04caac3f2984`) | main | `mausbot-expert-factory` | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | ready |
+
+## Tasks
+
+| Task ID | Repo | Worktree | Worker/session | Depends on | Status | Evidence | Commit/MR |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | TBD | none | READY | Giai đoạn 0: đọc harness và đề xuất implementation | |
+
+## Acceptance criteria
+
+- [ ] Có workflow nhận GitHub URL và pin commit/version trước khi phân tích.
+- [ ] Phân tích và inventory đủ tài nguyên repo; không viết lại hoặc sửa skill upstream.
+- [ ] Sinh profile Bot, mapping skill/resource và fixture MausBot có thể kiểm tra.
+- [ ] Có dry-run/check, approval gate và không apply live ngoài phạm vi được duyệt.
+- [ ] Có engagement log cho từng lần Bot được huy động từ phòng/dự án.
+- [ ] Có kiểm thử thực tế và báo cáo rõ PASS/BLOCKED/NOT_TESTED; không tuyên bố 100% khi chưa chứng minh.
+
+## Plan
+
+- [ ] Giai đoạn 0: đọc harness, kiểm tra mode/gate và lập kế hoạch.
+- [ ] Thiết kế pipeline onboarding GitHub → inventory → profile → fixture.
+- [ ] Implement trong worktree feature.
+- [ ] Test bằng repo fixture và kiểm tra không làm thay đổi upstream vendor.
+- [ ] Review độc lập và bàn giao.
+
+## Progress
+
+### 2026-11-12
+
+- Đã làm: Tạo worktree Orca riêng từ `main` tại `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory`.
+- Bằng chứng/command: `orca worktree create --repo id:0dc6a58c-89b7-4572-bb00-04caac3f2984 --name mausbot-expert-factory --base-branch main --no-parent --setup inherit --json` → `ok: true`, HEAD `5e057d5`.
+- Kết quả: Sẵn sàng cho Giai đoạn 0; chưa giao worker và chưa sửa repo Hermes main.
+- Việc tiếp theo: Dispatch worker đọc harness và lập kế hoạch.
+
+## Changes
+
+- Chưa có thay đổi trong worktree feature.
+
+## Validation
+
+~~~text
+Command: orca worktree create ...
+Result: OK; isolated worktree created from Hermes main.
+~~~
+
+## Decisions and notes
+
+- Quyết định: Expert Factory là pipeline mở rộng; 6 Bot hiện tại chỉ là seed/reference.
+- Lý do: Năng lực Bot phải được sinh từ repo GitHub thực tế, không giới hạn vào danh sách vai trò cố định.
+- Bảo vệ: Phân tích và dry-run trước; apply live cần approval riêng.
+
+## Handoff
+
+- Commits: Chưa có.
+- Remote/MR: Chưa có.
+- Untracked hoặc local changes: Chưa có.
+- Blockers: Chưa xác định; chờ Giai đoạn 0.
+- Next step: Dispatch worker theo quy trình Orca.
