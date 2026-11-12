@@ -24,7 +24,8 @@ Không sửa nội dung upstream và không tự apply Bot mới khi chưa qua k
 
 | Task ID | Repo | Worktree | Worker/session | Depends on | Status | Evidence | Commit/MR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | codex · `term_5fd0be16-a6c1-43ef-810d-8ff3759ea009` · dispatch `ctx_7794665de9ef` | none | IN_PROGRESS | Giai đoạn 0: đọc harness và đề xuất implementation | |
+| T1 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | codex · `term_5fd0be16-a6c1-43ef-810d-8ff3759ea009` · dispatch `ctx_7794665de9ef` | none | DONE | Read-only audit: cấu trúc, safety gates, portability issue và phase plan đã báo cáo qua orchestration | |
+| T2 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | TBD | T1 | READY | Implement GitHub onboarding → inventory → profile/fixture → log workflow | |
 
 ## Acceptance criteria
 
@@ -57,6 +58,13 @@ Không sửa nội dung upstream và không tự apply Bot mới khi chưa qua k
 - Bằng chứng/command: `orca orchestration worker-start ... --worktree path:/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory --json` → `state: ready`, `input_accepted`, terminal `term_5fd0be16-a6c1-43ef-810d-8ff3759ea009`.
 - Kết quả: T1 IN_PROGRESS; worker bị giới hạn đọc kế hoạch, không được sửa file hoặc apply live.
 - Việc tiếp theo: Chờ phase-0 report rồi review trước khi cho phép implementation.
+
+### 2026-11-12 16:35 ICT
+
+- Đã làm: Review phase-0 report từ worker `ctx_7794665de9ef`.
+- Bằng chứng: Worker xác nhận 956 tracked paths/66 entrypoints, fixture/profile/log hiện có; live apply, production execution và isolation vẫn chưa được chứng minh. Hard-coded fixture paths là portability gap cần giải quyết.
+- Kết quả: T1 DONE; đủ điều kiện giao T2 implementation trong worktree feature, vẫn giữ approval gate trước live apply.
+- Việc tiếp theo: Dispatch T2 để xây pipeline onboarding và test local/read-only.
 
 ## Changes
 
