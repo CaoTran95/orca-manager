@@ -24,7 +24,7 @@ Không sửa nội dung upstream và không tự apply Bot mới khi chưa qua k
 
 | Task ID | Repo | Worktree | Worker/session | Depends on | Status | Evidence | Commit/MR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | TBD | none | READY | Giai đoạn 0: đọc harness và đề xuất implementation | |
+| T1 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | codex · `term_5fd0be16-a6c1-43ef-810d-8ff3759ea009` · dispatch `ctx_7794665de9ef` | none | IN_PROGRESS | Giai đoạn 0: đọc harness và đề xuất implementation | |
 
 ## Acceptance criteria
 
@@ -50,7 +50,13 @@ Không sửa nội dung upstream và không tự apply Bot mới khi chưa qua k
 - Đã làm: Tạo worktree Orca riêng từ `main` tại `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory`.
 - Bằng chứng/command: `orca worktree create --repo id:0dc6a58c-89b7-4572-bb00-04caac3f2984 --name mausbot-expert-factory --base-branch main --no-parent --setup inherit --json` → `ok: true`, HEAD `5e057d5`.
 - Kết quả: Sẵn sàng cho Giai đoạn 0; chưa giao worker và chưa sửa repo Hermes main.
-- Việc tiếp theo: Dispatch worker đọc harness và lập kế hoạch.
+
+### 2026-11-12 16:32 ICT
+
+- Đã làm: Tạo Run `run_8b798aa66fe8`, task `task_d267326c40c1` và giao Giai đoạn 0 cho Codex trong worktree feature.
+- Bằng chứng/command: `orca orchestration worker-start ... --worktree path:/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory --json` → `state: ready`, `input_accepted`, terminal `term_5fd0be16-a6c1-43ef-810d-8ff3759ea009`.
+- Kết quả: T1 IN_PROGRESS; worker bị giới hạn đọc kế hoạch, không được sửa file hoặc apply live.
+- Việc tiếp theo: Chờ phase-0 report rồi review trước khi cho phép implementation.
 
 ## Changes
 
