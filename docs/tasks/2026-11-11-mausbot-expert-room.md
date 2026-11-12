@@ -1,6 +1,6 @@
 # Task: Xây dựng phòng chuyên gia AI thường trực trong ORCA bằng MausBot
 
-- Status: REVIEW
+- Status: IN_PROGRESS
 - Feature key: mausbot-expert-room
 - Created: 2026-11-11
 - Updated: 2026-11-11
@@ -21,7 +21,8 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 
 | Task ID | Repo | Worktree | Worker/session | Depends on | Status | Evidence | Commit/MR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a9a4c619-104c-4392-9d4f-8f7291dd69b1 · dispatch ctx_276b7de8f83c | none | IN_PROGRESS | Giai đoạn 0 đã accepted/turn_started; worker đọc harness và lập kế hoạch | |
+| T1 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a9a4c619-104c-4392-9d4f-8f7291dd69b1 · dispatch ctx_276b7de8f83c | none | DONE | Giai đoạn 0: harness tối thiểu; research-only/read-only; không sửa file; worker_done succeeded | |
+| T2 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_08a4ea18-cfdb-4598-871b-4fed34d7174d · dispatch ctx_d0c372b4623d | T1 | IN_PROGRESS | `input_accepted` + `turn_started`; inventory 5 upstream repos và khảo sát contract CLI/API/auth MausBot, chỉ đọc | |
 
 ## Acceptance criteria
 
@@ -61,6 +62,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: `openmausbot --version` → `0.1.152`; `openmausbot status --json` → environment `Androids-Mac-mini.local`; `openmausbot doctor --json` → `ok: true`, endpoint `http://127.0.0.1:8799`, app `openmausbot`; `openmausbot bots --json` → 6 Bot hiện có; `openmausbot team apply --help` → hỗ trợ YAML/JSON và `--dry-run`/`--check`.
 - Kết quả: CLI và server dùng được cho kiểm tra; chưa chứng minh quyền ghi/Admin, chưa chạy `team apply`, chưa cài skill hay tạo Bot mới.
 - Việc tiếp theo: Xác định nguồn/commit/licence và toàn bộ tài nguyên của 5 upstream repo; sau đó kiểm tra quyền MausBot bằng dry-run/check hợp lệ trước mọi apply.
+
+### 2026-11-12
+
+- Đã làm: Review Giai đoạn 0 đạt; xác nhận server OpenMausBot hiện hữu không phải blocker cho nghiên cứu. Guard dispatch research-lab PASS.
+- Bằng chứng/command: `orca orchestration check` → worker_done `ctx_276b7de8f83c`, outcome `succeeded`; `openmausbot --version` → `0.1.152`; `openmausbot doctor --json` → `ok: true`.
+- Kết quả: Mở T2 để inventory upstream và xác minh capability read-only; chưa apply/cài đặt/tạo Bot.
+- Việc tiếp theo: Worker thu provenance, license, full skill/resource inventory và raw CLI/API/auth evidence; báo rõ BLOCKED/NOT_TESTED.
 
 ## Changes
 
