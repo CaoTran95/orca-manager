@@ -3,7 +3,7 @@
 - Status: REVIEW
 - Feature key: mausbot-expert-room
 - Created: 2026-11-11
-- Updated: 2026-11-11
+- Updated: 2026-11-12
 - Owner: AI / user
 
 ## Request
@@ -154,10 +154,17 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 
 ### 2026-11-12 15:30 ICT
 
-- Đã làm: Tạo project Git riêng trong Orca tên `OpenMausBot Expert Room` tại `/Users/android/orca/projects/OpenMausBot Expert Room`.
-- Bằng chứng/command: `git init -b main` thành công; `orca repo add --path ... --json` → repo ID `88918f4c-dce6-4191-91bc-9db6b961d6ea`; `orca project list --json` → project `repo:88918f4c-dce6-4191-91bc-9db6b961d6ea`.
-- Kết quả: Project ORCA đã tồn tại, checkout rỗng trên branch `main`, chưa có commit/nội dung. Đây là project workspace riêng, chưa tự thêm code hay copy skill vào đây.
-- Việc tiếp theo: Nếu cần ORCA project chứa tài liệu/cấu hình phòng, tạo commit nội dung được duyệt; OpenMausBot room live vẫn là resource riêng.
+- Đã làm: Tạo project Git riêng trong Orca tại `/Users/android/orca/projects/OpenMausBot Expert Room`; sau đó xác định đây là checkout rỗng, không phải nơi lưu tài liệu chính.
+- Bằng chứng: repo cũ `88918f4c-dce6-4191-91bc-9db6b961d6ea`, project `repo:88918f4c-dce6-4191-91bc-9db6b961d6ea`; chưa có nội dung triển khai.
+- Kết quả: Không dùng project rỗng này làm nguồn chính.
+
+### 2026-11-12 15:45 ICT
+
+- Đã làm: Tạo repo nguồn có version control tại `/Users/android/Desktop/android/hermes/mausbot-expert-room`, sao chép nguyên bản vendor/fixtures/reports từ research-lab, thêm README vận hành và commit `f63641b` (`docs: add OpenMausBot expert room source materials`).
+- Bằng chứng/command: `git status --short --branch` → `## main`; `orca repo list --json` → repo ID `0dc6a58c-89b7-4572-bb00-04caac3f2984`; `orca project list --json` → project `repo:0dc6a58c-89b7-4572-bb00-04caac3f2984`, display name `mausbot-expert-room`.
+- Nội dung chính: 956 path upstream đã pin commit, 66 entrypoint `SKILL.md`, fixture triển khai, báo cáo T2–T7 và README hướng dẫn cập nhật; live room vẫn là resource MausBot riêng.
+- Giới hạn: `/Users/android/Desktop/android/hermes` là thư mục nằm trong repo cha có nội dung khác, nên không init Git ở thư mục cha; repo chuyên dụng con là biện pháp cô lập để không gom nhầm dữ liệu. Project cũ rỗng vẫn còn đăng ký vì CLI hiện chưa cung cấp thao tác xoá repo trực tiếp.
+- Việc tiếp theo: Dùng project `repo:0dc6a58c-89b7-4572-bb00-04caac3f2984` làm nguồn chính; chỉ dọn project cũ khi có thao tác Orca được xác nhận và không ảnh hưởng repo khác.
 
 ### 2026-11-12 08:45 ICT
 
