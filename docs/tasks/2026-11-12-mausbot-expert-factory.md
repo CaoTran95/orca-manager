@@ -25,7 +25,7 @@ Không sửa nội dung upstream và không tự apply Bot mới khi chưa qua k
 | Task ID | Repo | Worktree | Worker/session | Depends on | Status | Evidence | Commit/MR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | codex · `term_5fd0be16-a6c1-43ef-810d-8ff3759ea009` · dispatch `ctx_7794665de9ef` | none | DONE | Read-only audit: cấu trúc, safety gates, portability issue và phase plan đã báo cáo qua orchestration | |
-| T2 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | TBD | T1 | READY | Implement GitHub onboarding → inventory → profile/fixture → log workflow | |
+| T2 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | codex · `term_ab476841-2bfb-4203-859c-7747cee35993` · dispatch `ctx_385eab1d04ed` | T1 | IN_PROGRESS | Implement GitHub onboarding → inventory → profile/fixture → log workflow | |
 
 ## Acceptance criteria
 
@@ -65,6 +65,13 @@ Không sửa nội dung upstream và không tự apply Bot mới khi chưa qua k
 - Bằng chứng: Worker xác nhận 956 tracked paths/66 entrypoints, fixture/profile/log hiện có; live apply, production execution và isolation vẫn chưa được chứng minh. Hard-coded fixture paths là portability gap cần giải quyết.
 - Kết quả: T1 DONE; đủ điều kiện giao T2 implementation trong worktree feature, vẫn giữ approval gate trước live apply.
 - Việc tiếp theo: Dispatch T2 để xây pipeline onboarding và test local/read-only.
+
+### 2026-11-12 16:35 ICT — dispatch T2
+
+- Đã làm: Giao T2 cho Codex trong cùng worktree feature, với phạm vi implementation và test local/read-only.
+- Bằng chứng/command: `orca orchestration worker-start ... --task task_b414618d91ee ... --json` → `state: ready`, `input_accepted`, terminal `term_ab476841-2bfb-4203-859c-7747cee35993`.
+- Kết quả: T2 IN_PROGRESS; cấm live apply, external jobs/messages, auth bypass và secret persistence.
+- Việc tiếp theo: Review commit và chạy lại toàn bộ validation sau khi worker báo cáo.
 
 ## Changes
 
