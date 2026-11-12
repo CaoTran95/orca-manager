@@ -23,6 +23,7 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a9a4c619-104c-4392-9d4f-8f7291dd69b1 · dispatch ctx_276b7de8f83c | none | DONE | Giai đoạn 0: harness tối thiểu; research-only/read-only; không sửa file; worker_done succeeded | |
 | T2 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_08a4ea18-cfdb-4598-871b-4fed34d7174d · dispatch ctx_d0c372b4623d | T1 | DONE | `ecommerce/reports/t2-upstream-openmausbot-inventory.md`; 5 repo pinned/inventoried; OpenMausBot read-only checks PASS; apply/runtime compatibility BLOCKED/NOT_TESTED | |
+| T3 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · dispatch ctx_914d6aa1d485, ctx_bdab18b28368 | T2 | FAILED | Orca `agent-update-prompt` chặn agent readiness ở cả hai lần; worker chưa nhận task, không có file thay đổi; residual terminals đã release | |
 
 ## Acceptance criteria
 
@@ -76,6 +77,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: `ecommerce/reports/t2-upstream-openmausbot-inventory.md`; `git status --short --branch` → chỉ untracked report; `git diff --check` → không có lỗi; worker_done `ctx_d0c372b4623d` → `succeeded`.
 - Kết quả: Inventory/provenance 5 upstream repo và read-only OpenMausBot discovery đạt trong phạm vi T2. Chưa có runtime skill compatibility, team apply, Bot/room creation hoặc production change.
 - Việc tiếp theo: Thiết kế mapping skill → Bot; cần fixture/quyền được duyệt để test `team apply --dry-run`/`--check` và runtime loading.
+
+### 2026-11-12 08:35 ICT
+
+- Đã làm: Giao T3 để thiết kế mapping skill → Bot và fixture `team apply`; cả hai lần khởi chạy đều bị Orca chặn ở `agent-update-prompt` trước khi worker nhận task.
+- Bằng chứng/command: `orca orchestration worker-start` → `failedStage: agent_readiness`, `lastError: Agent startup blocked: agent-update-prompt`; `worker-release` → `state: released` cho `ctx_914d6aa1d485` và `ctx_bdab18b28368`.
+- Kết quả: T3 FAILED do lỗi điều phối; không có mutation MausBot và không có file T3.
+- Việc tiếp theo: Không báo hoàn tất mapping/triển khai; cần retry sau khi Orca agent launch hoạt động hoặc user chỉ định phiên worker đang sống để tiếp tục.
 
 ## Changes
 
