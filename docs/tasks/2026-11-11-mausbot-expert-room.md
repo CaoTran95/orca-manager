@@ -25,6 +25,7 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 | T2 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_08a4ea18-cfdb-4598-871b-4fed34d7174d · dispatch ctx_d0c372b4623d | T1 | DONE | `ecommerce/reports/t2-upstream-openmausbot-inventory.md`; 5 repo pinned/inventoried; OpenMausBot read-only checks PASS; apply/runtime compatibility BLOCKED/NOT_TESTED | |
 | T3 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_c829e9a5b051 | T2 | DONE | `ecommerce/reports/t3-expert-room-design.md`, `ecommerce/fixtures/t3-disposable-team.yaml`; dry-run exit 0, check exit 6, no mutation; native tool narrowing blocker documented | |
 | T4 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_4c18eb93b8f5 | T3 | DONE | `ecommerce/vendor/openmausbot-upstreams/2026-11-12`, `ecommerce/fixtures/t4-vendored-complete-team.yaml`, `ecommerce/reports/t4-vendored-upstreams.md`; 956 paths/66 entrypoints; dry-run 0, check 6 | |
+| T5 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_ee3e80bd4b51 | T4 | IN_PROGRESS | User authorized live apply; preflight six existing bots/zero channels; fixture dry-run 8 creates; worker applying exact fixture and verifying post-state | |
 
 ## Acceptance criteria
 
@@ -106,6 +107,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: T4 report → 956 tracked paths, 66 `SKILL.md`; `openmausbot team apply ... --dry-run` → exit 0; `--check` → exit 6; `git diff --check` → sạch; commit `b9c0af5`.
 - Kết quả: Tất cả upstream tree và tài nguyên tracked đã được vendored nguyên bản theo commit pin; fixture đầy đủ có thể parse/read. Chưa apply live, chưa tạo Bot/room thật.
 - Việc tiếp theo: Chuẩn bị kế hoạch apply cuối và xác nhận auth/snapshot/rollback boundary; chỉ sau đó mới xem xét mutation có approval.
+
+### 2026-11-12 11:17 ICT
+
+- Đã làm: User authorized proceeding; captured preflight state and reran T4 fixture dry-run; dispatched T5 to apply only the exact fixture and verify post-state.
+- Bằng chứng/command: preflight `bots --json` → 6 existing bots; `channels --json` → `[]`; dry-run → 8 resources to create, 0 change/delete; worker `ctx_ee3e80bd4b51`, `input_accepted` + `turn_started`.
+- Kết quả: Live apply đang chạy qua worker; không chạy `--prune`, `--rotate-secrets`, job, message, access, token, service hoặc install.
+- Việc tiếp theo: Chờ worker_done; kiểm tra resource names/IDs và runtime caveat, rồi báo cáo rõ PASS/BLOCKED.
 
 ### 2026-11-12 08:45 ICT
 
