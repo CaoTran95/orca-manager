@@ -25,7 +25,7 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 | T2 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_08a4ea18-cfdb-4598-871b-4fed34d7174d · dispatch ctx_d0c372b4623d | T1 | DONE | `ecommerce/reports/t2-upstream-openmausbot-inventory.md`; 5 repo pinned/inventoried; OpenMausBot read-only checks PASS; apply/runtime compatibility BLOCKED/NOT_TESTED | |
 | T3 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_c829e9a5b051 | T2 | DONE | `ecommerce/reports/t3-expert-room-design.md`, `ecommerce/fixtures/t3-disposable-team.yaml`; dry-run exit 0, check exit 6, no mutation; native tool narrowing blocker documented | |
 | T4 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_4c18eb93b8f5 | T3 | DONE | `ecommerce/vendor/openmausbot-upstreams/2026-11-12`, `ecommerce/fixtures/t4-vendored-complete-team.yaml`, `ecommerce/reports/t4-vendored-upstreams.md`; 956 paths/66 entrypoints; dry-run 0, check 6 | |
-| T5 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_ee3e80bd4b51 | T4 | IN_PROGRESS | User authorized live apply; preflight six existing bots/zero channels; fixture dry-run 8 creates; worker applying exact fixture and verifying post-state | |
+| T5 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_ee3e80bd4b51 | T4 | DONE | `ecommerce/reports/t5-live-apply.md`; exact fixture applied once; 8 created, 0 changed/deleted; post-state 12 bots/1 room; runtime skill execution NOT_TESTED | |
 
 ## Acceptance criteria
 
@@ -114,6 +114,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: preflight `bots --json` → 6 existing bots; `channels --json` → `[]`; dry-run → 8 resources to create, 0 change/delete; worker `ctx_ee3e80bd4b51`, `input_accepted` + `turn_started`.
 - Kết quả: Live apply đang chạy qua worker; không chạy `--prune`, `--rotate-secrets`, job, message, access, token, service hoặc install.
 - Việc tiếp theo: Chờ worker_done; kiểm tra resource names/IDs và runtime caveat, rồi báo cáo rõ PASS/BLOCKED.
+
+### 2026-11-12 11:19 ICT
+
+- Đã làm: Review T5 deployment report and post-state; lưu report thành commit `fdf581b` ở research-lab.
+- Bằng chứng/command: exact `openmausbot team apply ...t4-vendored-complete-team.yaml` → `Applied: 8 created, 0 changed, 0 deleted`; preflight 6 bots/0 channels; post-state 12 bots/1 channel; room ID `19c3eff1-c289-461f-ab2a-708fb1aeb887`.
+- Kết quả: Phòng `T4 Vendored Expert Room` và 6 Bot chuyên gia/coordinator đã tồn tại live. Không chạy job/message/access/token/service/install. Skill loading/execution vẫn `NOT_TESTED`; channel có tự tạo active metadata task `New task`, chưa được chỉnh sửa.
+- Việc tiếp theo: Kiểm thử runtime từng skill và huy động session/worktree độc lập, nhưng phải dùng test cases an toàn và không tuyên bố runtime PASS khi chưa có bằng chứng.
 
 ### 2026-11-12 08:45 ICT
 
