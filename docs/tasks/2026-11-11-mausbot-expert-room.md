@@ -23,7 +23,7 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a9a4c619-104c-4392-9d4f-8f7291dd69b1 · dispatch ctx_276b7de8f83c | none | DONE | Giai đoạn 0: harness tối thiểu; research-only/read-only; không sửa file; worker_done succeeded | |
 | T2 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_08a4ea18-cfdb-4598-871b-4fed34d7174d · dispatch ctx_d0c372b4623d | T1 | DONE | `ecommerce/reports/t2-upstream-openmausbot-inventory.md`; 5 repo pinned/inventoried; OpenMausBot read-only checks PASS; apply/runtime compatibility BLOCKED/NOT_TESTED | |
-| T3 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · dispatch ctx_914d6aa1d485, ctx_bdab18b28368 | T2 | FAILED | Orca `agent-update-prompt` chặn agent readiness ở cả hai lần; worker chưa nhận task, không có file thay đổi; residual terminals đã release | |
+| T3 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_c829e9a5b051 | T2 | IN_PROGRESS | Retry sau Codex update: `input_accepted` + `turn_started`; thiết kế mapping skill → Bot và fixture dry-run/check | |
 
 ## Acceptance criteria
 
@@ -84,6 +84,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: `orca orchestration worker-start` → `failedStage: agent_readiness`, `lastError: Agent startup blocked: agent-update-prompt`; `worker-release` → `state: released` cho `ctx_914d6aa1d485` và `ctx_bdab18b28368`.
 - Kết quả: T3 FAILED do lỗi điều phối; không có mutation MausBot và không có file T3.
 - Việc tiếp theo: Không báo hoàn tất mapping/triển khai; cần retry sau khi Orca agent launch hoạt động hoặc user chỉ định phiên worker đang sống để tiếp tục.
+
+### 2026-11-12 08:45 ICT
+
+- Đã làm: Sau khi user cập nhật Codex, kiểm tra Orca runtime `ready/reachable` và guard worktree PASS; retry T3 với prompt rút gọn.
+- Bằng chứng/command: `orca orchestration worker-start ...` → `task_c6e3de14e8df`, `ctx_c829e9a5b051`, `term_a6f693b1-1b4a-47c5-80f7-bd32877945fe`, stages `input_accepted` và `turn_started`.
+- Kết quả: T3 đã thực sự bắt đầu; chưa có kết quả triển khai.
+- Việc tiếp theo: Chờ worker_done/escalation và kiểm tra report/fixture bằng máy.
 
 ## Changes
 
