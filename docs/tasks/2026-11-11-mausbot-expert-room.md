@@ -152,6 +152,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Kết quả: T7 DONE. Multi-project/worktree reuse is `NOT_TESTED`, not inferred, because supported CLI requires sending a job and lacks an isolation selector.
 - Việc tiếp theo: Nghiệm thu với caveat; không tuyên bố 100% do loader trace và isolation còn chưa chứng minh.
 
+### 2026-11-12 15:30 ICT
+
+- Đã làm: Tạo project Git riêng trong Orca tên `OpenMausBot Expert Room` tại `/Users/android/orca/projects/OpenMausBot Expert Room`.
+- Bằng chứng/command: `git init -b main` thành công; `orca repo add --path ... --json` → repo ID `88918f4c-dce6-4191-91bc-9db6b961d6ea`; `orca project list --json` → project `repo:88918f4c-dce6-4191-91bc-9db6b961d6ea`.
+- Kết quả: Project ORCA đã tồn tại, checkout rỗng trên branch `main`, chưa có commit/nội dung. Đây là project workspace riêng, chưa tự thêm code hay copy skill vào đây.
+- Việc tiếp theo: Nếu cần ORCA project chứa tài liệu/cấu hình phòng, tạo commit nội dung được duyệt; OpenMausBot room live vẫn là resource riêng.
+
 ### 2026-11-12 08:45 ICT
 
 - Đã làm: Sau khi user cập nhật Codex, kiểm tra Orca runtime `ready/reachable` và guard worktree PASS; retry T3 với prompt rút gọn.
