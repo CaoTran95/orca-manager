@@ -25,7 +25,8 @@ Không sửa nội dung upstream và không tự apply Bot mới khi chưa qua k
 | Task ID | Repo | Worktree | Worker/session | Depends on | Status | Evidence | Commit/MR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | codex · `term_5fd0be16-a6c1-43ef-810d-8ff3759ea009` · dispatch `ctx_7794665de9ef` | none | DONE | Read-only audit: cấu trúc, safety gates, portability issue và phase plan đã báo cáo qua orchestration | |
-| T2 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | codex · `term_ab476841-2bfb-4203-859c-7747cee35993` · dispatch `ctx_385eab1d04ed` | T1 | IN_PROGRESS | Implement GitHub onboarding → inventory → profile/fixture → log workflow | |
+| T2 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | codex · `term_ab476841-2bfb-4203-859c-7747cee35993` · dispatch `ctx_385eab1d04ed` | T1 | REVIEW | Local factory committed as `bd567b6`; 3 tests PASS; direct GitHub URL remains intentionally BLOCKED | `expert_factory/`, `tests/` | `bd567b6` |
+| T3 | mausbot-expert-room | `/Users/android/orca/workspaces/mausbot-expert-room/mausbot-expert-factory` | TBD | T2 | READY | Close GitHub URL gap with explicit safe acquisition and self-contained artifact | |
 
 ## Acceptance criteria
 
@@ -72,6 +73,13 @@ Không sửa nội dung upstream và không tự apply Bot mới khi chưa qua k
 - Bằng chứng/command: `orca orchestration worker-start ... --task task_b414618d91ee ... --json` → `state: ready`, `input_accepted`, terminal `term_ab476841-2bfb-4203-859c-7747cee35993`.
 - Kết quả: T2 IN_PROGRESS; cấm live apply, external jobs/messages, auth bypass và secret persistence.
 - Việc tiếp theo: Review commit và chạy lại toàn bộ validation sau khi worker báo cáo.
+
+### 2026-11-12 16:38 ICT
+
+- Đã làm: Review T2 commit `bd567b6` và chạy lại `python3 -m unittest discover -v`, `compileall`.
+- Bằng chứng: 3 tests PASS; local factory tạo inventory/profile/fixture/engagement log; worktree sạch. Khi input GitHub URL trực tiếp, CLI trả `BLOCKED` có chủ đích vì chưa có acquisition.
+- Kết quả: T2 ở REVIEW, chưa nghiệm thu theo yêu cầu URL GitHub trực tiếp.
+- Việc tiếp theo: Giao T3 bổ sung acquisition tạm thời, pin revision và artifact tự chứa; vẫn giữ explicit safety gate.
 
 ## Changes
 
