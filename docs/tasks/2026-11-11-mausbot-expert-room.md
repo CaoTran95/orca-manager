@@ -26,7 +26,8 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 | T3 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_c829e9a5b051 | T2 | DONE | `ecommerce/reports/t3-expert-room-design.md`, `ecommerce/fixtures/t3-disposable-team.yaml`; dry-run exit 0, check exit 6, no mutation; native tool narrowing blocker documented | |
 | T4 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_4c18eb93b8f5 | T3 | DONE | `ecommerce/vendor/openmausbot-upstreams/2026-11-12`, `ecommerce/fixtures/t4-vendored-complete-team.yaml`, `ecommerce/reports/t4-vendored-upstreams.md`; 956 paths/66 entrypoints; dry-run 0, check 6 | |
 | T5 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_ee3e80bd4b51 | T4 | DONE | `ecommerce/reports/t5-live-apply.md`; exact fixture applied once; 8 created, 0 changed/deleted; post-state 12 bots/1 room; runtime skill execution NOT_TESTED | |
-| T6 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_5f9927524d59 | T5 | IN_PROGRESS | Runtime smoke matrix for all 66 entrypoints; synthetic read-only prompts only | |
+| T6 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_5f9927524d59 | T5 | DONE | Runtime matrix `ecommerce/reports/t6-runtime-validation.md`: 58 PASS, 7 BLOCKED, 1 NOT_TESTED, 0 FAIL; post-state unchanged | |
+| T7 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_d2e9bd0370e2 | T6 | IN_PROGRESS | Dependency-specific temp tests and multi-session/project isolation probe; `input_accepted` + `turn_started` | |
 
 ## Acceptance criteria
 
@@ -129,6 +130,20 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: worker `ctx_5f9927524d59`, terminal `term_a6f693b1-1b4a-47c5-80f7-bd32877945fe`, `input_accepted` + `turn_started`.
 - Kết quả: T6 đang chạy; chưa có kết quả runtime.
 - Việc tiếp theo: Chờ worker_done; review ma trận 66 dòng và xác minh post-state không có mutation ngoài task metadata cần thiết của runtime test.
+
+### 2026-11-12 15:05 ICT
+
+- Đã làm: T6 report reviewed and committed as `3d709d9` in research-lab; matrix covers all 66 entrypoints.
+- Bằng chứng/command: `ecommerce/reports/t6-runtime-validation.md` → 58 PASS, 7 BLOCKED, 1 NOT_TESTED, 0 FAIL; post-state 12 bots/1 room; `git diff --check` sạch.
+- Kết quả: T6 DONE trong phạm vi smoke test; stronger loader/dependency and multi-session/worktree proof remains.
+- Việc tiếp theo: T7 dependency-specific temp checks and session/project isolation.
+
+### 2026-11-12 15:14 ICT
+
+- Đã làm: Giao T7 bằng cách reuse worker terminal; kiểm thử dependency-specific trong temp và session/project isolation theo giới hạn runtime.
+- Bằng chứng/command: worker `ctx_d2e9bd0370e2`, terminal `term_a6f693b1-1b4a-47c5-80f7-bd32877945fe`, `input_accepted` + `turn_started`.
+- Kết quả: T7 đang chạy; không apply/config/resource mutation.
+- Việc tiếp theo: Chờ report T7 và verify cleanup/post-state.
 
 ### 2026-11-12 08:45 ICT
 
