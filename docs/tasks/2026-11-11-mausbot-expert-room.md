@@ -1,6 +1,6 @@
 # Task: Xây dựng phòng chuyên gia AI thường trực trong ORCA bằng MausBot
 
-- Status: IN_PROGRESS
+- Status: REVIEW
 - Feature key: mausbot-expert-room
 - Created: 2026-11-11
 - Updated: 2026-11-11
@@ -22,7 +22,7 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 | Task ID | Repo | Worktree | Worker/session | Depends on | Status | Evidence | Commit/MR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a9a4c619-104c-4392-9d4f-8f7291dd69b1 · dispatch ctx_276b7de8f83c | none | DONE | Giai đoạn 0: harness tối thiểu; research-only/read-only; không sửa file; worker_done succeeded | |
-| T2 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_08a4ea18-cfdb-4598-871b-4fed34d7174d · dispatch ctx_d0c372b4623d | T1 | IN_PROGRESS | `input_accepted` + `turn_started`; inventory 5 upstream repos và khảo sát contract CLI/API/auth MausBot, chỉ đọc | |
+| T2 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_08a4ea18-cfdb-4598-871b-4fed34d7174d · dispatch ctx_d0c372b4623d | T1 | DONE | `ecommerce/reports/t2-upstream-openmausbot-inventory.md`; 5 repo pinned/inventoried; OpenMausBot read-only checks PASS; apply/runtime compatibility BLOCKED/NOT_TESTED | |
 
 ## Acceptance criteria
 
@@ -70,6 +70,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Kết quả: Mở T2 để inventory upstream và xác minh capability read-only; chưa apply/cài đặt/tạo Bot.
 - Việc tiếp theo: Worker thu provenance, license, full skill/resource inventory và raw CLI/API/auth evidence; báo rõ BLOCKED/NOT_TESTED.
 
+### 2026-11-12 08:25 ICT
+
+- Đã làm: Review T2 report trong research-lab; đọc 129 dòng report, kiểm tra worktree và `git diff --check`.
+- Bằng chứng/command: `ecommerce/reports/t2-upstream-openmausbot-inventory.md`; `git status --short --branch` → chỉ untracked report; `git diff --check` → không có lỗi; worker_done `ctx_d0c372b4623d` → `succeeded`.
+- Kết quả: Inventory/provenance 5 upstream repo và read-only OpenMausBot discovery đạt trong phạm vi T2. Chưa có runtime skill compatibility, team apply, Bot/room creation hoặc production change.
+- Việc tiếp theo: Thiết kế mapping skill → Bot; cần fixture/quyền được duyệt để test `team apply --dry-run`/`--check` và runtime loading.
+
 ## Changes
 
 - Chưa có thay đổi production.
@@ -91,5 +98,5 @@ Result: problems=0; 4 ownership warnings đã tồn tại, không liên quan tas
 - Commits:
 - Remote/MR:
 - Untracked hoặc local changes:
-- Blockers: Chưa xác định repository mã nguồn/cấu hình MausBot trong registry; worker phải khảo sát môi trường hợp lệ.
-- Next step: Worker lập kế hoạch và báo cáo gate trước khi sửa.
+- Blockers: `team apply --dry-run`/`--check` và runtime loading chưa test vì chưa có disposable fixture/quyền mutation; server remote/Tailscale chưa được xác minh.
+- Next step: Review thiết kế phòng chuyên gia; chỉ triển khai sau khi có fixture/quyền và approval phù hợp.
