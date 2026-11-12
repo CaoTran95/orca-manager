@@ -24,7 +24,7 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 | T1 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a9a4c619-104c-4392-9d4f-8f7291dd69b1 · dispatch ctx_276b7de8f83c | none | DONE | Giai đoạn 0: harness tối thiểu; research-only/read-only; không sửa file; worker_done succeeded | |
 | T2 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_08a4ea18-cfdb-4598-871b-4fed34d7174d · dispatch ctx_d0c372b4623d | T1 | DONE | `ecommerce/reports/t2-upstream-openmausbot-inventory.md`; 5 repo pinned/inventoried; OpenMausBot read-only checks PASS; apply/runtime compatibility BLOCKED/NOT_TESTED | |
 | T3 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_c829e9a5b051 | T2 | DONE | `ecommerce/reports/t3-expert-room-design.md`, `ecommerce/fixtures/t3-disposable-team.yaml`; dry-run exit 0, check exit 6, no mutation; native tool narrowing blocker documented | |
-| T4 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_4c18eb93b8f5 | T3 | IN_PROGRESS | Reused settled worker terminal; vendor exact pinned upstream trees, generate complete fixture, dry-run/check only | |
+| T4 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_4c18eb93b8f5 | T3 | DONE | `ecommerce/vendor/openmausbot-upstreams/2026-11-12`, `ecommerce/fixtures/t4-vendored-complete-team.yaml`, `ecommerce/reports/t4-vendored-upstreams.md`; 956 paths/66 entrypoints; dry-run 0, check 6 | |
 
 ## Acceptance criteria
 
@@ -99,6 +99,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: `orca orchestration worker-start --terminal term_a6f693b1-1b4a-47c5-80f7-bd32877945fe` → `task_1b3152442548`, `ctx_4c18eb93b8f5`, `input_accepted` + `turn_started`.
 - Kết quả: T4 đang chạy; chỉ chuẩn bị vendor/fixture và dry-run/check, chưa apply live.
 - Việc tiếp theo: Chờ worker_done; verify vendor provenance, full skill counts, fixture paths and raw dry-run/check evidence.
+
+### 2026-11-12 10:35 ICT
+
+- Đã làm: Review T4 report/vendor/fixture; kiểm tra counts, stable paths, content/mode parity và diff checks; lưu artifact thành commit `b9c0af5` ở research-lab.
+- Bằng chứng/command: T4 report → 956 tracked paths, 66 `SKILL.md`; `openmausbot team apply ... --dry-run` → exit 0; `--check` → exit 6; `git diff --check` → sạch; commit `b9c0af5`.
+- Kết quả: Tất cả upstream tree và tài nguyên tracked đã được vendored nguyên bản theo commit pin; fixture đầy đủ có thể parse/read. Chưa apply live, chưa tạo Bot/room thật.
+- Việc tiếp theo: Chuẩn bị kế hoạch apply cuối và xác nhận auth/snapshot/rollback boundary; chỉ sau đó mới xem xét mutation có approval.
 
 ### 2026-11-12 08:45 ICT
 
