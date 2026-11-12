@@ -24,6 +24,7 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 | T1 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a9a4c619-104c-4392-9d4f-8f7291dd69b1 · dispatch ctx_276b7de8f83c | none | DONE | Giai đoạn 0: harness tối thiểu; research-only/read-only; không sửa file; worker_done succeeded | |
 | T2 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_08a4ea18-cfdb-4598-871b-4fed34d7174d · dispatch ctx_d0c372b4623d | T1 | DONE | `ecommerce/reports/t2-upstream-openmausbot-inventory.md`; 5 repo pinned/inventoried; OpenMausBot read-only checks PASS; apply/runtime compatibility BLOCKED/NOT_TESTED | |
 | T3 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_c829e9a5b051 | T2 | DONE | `ecommerce/reports/t3-expert-room-design.md`, `ecommerce/fixtures/t3-disposable-team.yaml`; dry-run exit 0, check exit 6, no mutation; native tool narrowing blocker documented | |
+| T4 | research-lab | /Users/android/orca/workspaces/research-lab/mausbot-expert-room | codex · term_a6f693b1-1b4a-47c5-80f7-bd32877945fe · dispatch ctx_4c18eb93b8f5 | T3 | IN_PROGRESS | Reused settled worker terminal; vendor exact pinned upstream trees, generate complete fixture, dry-run/check only | |
 
 ## Acceptance criteria
 
@@ -91,6 +92,13 @@ Nghiên cứu và triển khai một phòng chuyên gia AI thường trực tron
 - Bằng chứng/command: `ecommerce/reports/t3-expert-room-design.md`; `ecommerce/fixtures/t3-disposable-team.yaml`; dry-run exit 0; check exit 6; không có Bot/room/channel mutation; worker_done `ctx_c829e9a5b051` → `succeeded`.
 - Kết quả: Thiết kế đề xuất 5 specialist Bot theo source và 1 coordinator; T3 đạt trong phạm vi design/disposable validation. Fixture chỉ chứa skill mẫu, chưa phải complete install; native tool narrowing với Codex chưa tương thích.
 - Việc tiếp theo: Chưa được apply thật. Cần snapshot/fixture disposable được duyệt, complete fixture cho toàn bộ entrypoint, và chiến lược engine/tool allowlist đã kiểm chứng trước deployment.
+
+### 2026-11-12 10:20 ICT
+
+- Đã làm: User yêu cầu tiếp tục; reuse terminal Codex đã hoàn tất T3 để giao T4.
+- Bằng chứng/command: `orca orchestration worker-start --terminal term_a6f693b1-1b4a-47c5-80f7-bd32877945fe` → `task_1b3152442548`, `ctx_4c18eb93b8f5`, `input_accepted` + `turn_started`.
+- Kết quả: T4 đang chạy; chỉ chuẩn bị vendor/fixture và dry-run/check, chưa apply live.
+- Việc tiếp theo: Chờ worker_done; verify vendor provenance, full skill counts, fixture paths and raw dry-run/check evidence.
 
 ### 2026-11-12 08:45 ICT
 
