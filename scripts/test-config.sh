@@ -46,11 +46,11 @@ expect_fail "opus ở defaults"                   model-routing.yaml 'd["default
 expect_fail "effort không có model"             model-routing.yaml 'd["defaults"]["verifier"]["model"]=nil' ROUTING_EFFORT_NO_MODEL
 expect_fail "effort không hợp lệ"               model-routing.yaml 'd["defaults"]["verifier"]["effort"]="ultra"' ROUTING_BAD_EFFORT
 expect_fail "thiếu role định tuyến"             model-routing.yaml 'd["defaults"].delete("verifier")' ROUTING_MISSING_ROLE
-expect_fail "rotation không bắt đầu bằng cursor" model-routing.yaml 'd["workers"]["rotation"]=["codex","cursor"]' ROUTING_CURSOR_FIRST
-expect_fail "rotation chứa agent không dispatch" model-routing.yaml 'd["workers"]["rotation"]=["cursor","freebuff"]' ROUTING_ROTATION_UNDISPATCHABLE
+expect_fail "rotation không bắt đầu bằng codex" model-routing.yaml 'd["workers"]["rotation"]=["cursor","codex"]' ROUTING_PRIMARY_FIRST
+expect_fail "rotation chứa agent không dispatch" model-routing.yaml 'd["workers"]["rotation"]=["codex","freebuff"]' ROUTING_ROTATION_UNDISPATCHABLE
 expect_fail "freebuff dispatchable"             model-routing.yaml 'd["workers"]["catalog"]["freebuff"]["dispatchable"]=true' ROUTING_FREEBUFF
 expect_fail "override thiếu reason"             model-routing.yaml 'd["overrides"]=[{"scope"=>{"department"=>"android-app"},"role"=>"worker","approved_by"=>"user"}]' ROUTING_OVERRIDE_FIELD
-expect_fail "model worker effort vượt thang"   model-routing.yaml 'd["workers"]["models"]["codex_terra"]["max_effort"]="ultra"' ROUTING_BAD_EFFORT
+expect_fail "model worker effort vượt thang"   model-routing.yaml 'd["workers"]["models"]["codex_luna"]["max_effort"]="ultra"' ROUTING_BAD_EFFORT
 expect_fail "selection tham chiếu bậc lạ"      model-routing.yaml 'd["selection"]["order"]<<"ghost"' ROUTING_SELECTION_UNKNOWN
 expect_fail "model worker là opus"             model-routing.yaml 'd["workers"]["models"]["haiku"]["model"]="opus"' ROUTING_FORBIDDEN_MODEL
 expect_pass "haiku cho reporting_worker hợp lệ"  model-routing.yaml 'd["defaults"]["reporting_worker"]["model"]="haiku"'

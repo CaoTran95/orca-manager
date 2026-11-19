@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only preflight trước khi giao việc cho worker (Codex/Cursor/Freebuff): Worker Isolation.
+# Read-only preflight trước khi giao việc cho worker (Codex/Freebuff): Worker Isolation.
 # Dùng: guard-dispatch.sh <worktree-path> [--kind business|harness] [--handoff <file>]
 #   --handoff: (bỏ qua nếu spec có dòng "Harness repo: không có") từ chối nếu spec thiếu mục "Tuân thủ Harness của repo" hoặc dòng "Giai đoạn giao lần này".
 #   Từ chối nếu path là:

@@ -52,7 +52,7 @@ w = mr["workers"].is_a?(Hash) ? mr["workers"] : {}
 cat = w["catalog"].is_a?(Hash) ? w["catalog"] : {}
 rot = Array(w["rotation"])
 err.("ROUTING_ROTATION_EMPTY", "workers.rotation rỗng") if rot.empty?
-err.("ROUTING_CURSOR_FIRST", "rotation[0] phải là cursor (worker ưu tiên đầu tiên), hiện #{rot.first.inspect}") unless rot.first == "cursor"
+err.("ROUTING_PRIMARY_FIRST", "rotation[0] phải là codex (worker ưu tiên đầu tiên), hiện #{rot.first.inspect}") unless rot.first == "codex"
 rot.each do |a|
   err.("ROUTING_ROTATION_UNKNOWN", "rotation #{a}: không có trong catalog") unless cat[a]
   err.("ROUTING_ROTATION_UNDISPATCHABLE", "rotation #{a}: dispatchable=false (không dispatch có giám sát được)") if cat[a].is_a?(Hash) && cat[a]["dispatchable"] != true

@@ -16,7 +16,7 @@ defaults:
     - test/build pass có bằng chứng (lệnh + kết quả thật)
     - không thay đổi ngoài ownership được giao
     - Lead xác nhận không tự sửa source
-  allowed_workers: [cursor, codex]
+  allowed_workers: [codex]
 departments:
   - id: android-app
     name: bithumb-fashion-android-app

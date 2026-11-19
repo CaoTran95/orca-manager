@@ -146,6 +146,14 @@ repositories:
     baseRef: origin/develop
     status: verified
     notes: Đăng ký 2026-11-06 theo yêu cầu user; user xác nhận baseRef origin/develop (2026-11-06). Remote có develop, master (origin/HEAD), feat/ai-pricing. Clone tại Desktop/android/bidu-portal-web.
+  - id: chat-backend
+    name: bidu-chat-backend
+    selector: name:bidu-chat-backend
+    remote: git@gitlab.com:bithumb.vn/bidu-chat-backend.git
+    kind: backend
+    baseRef: origin/develop
+    status: needs-confirmation
+    notes: "Có trong Orca (/Users/android/orca/bidu-chat-backend) nhưng chưa đăng ký trong config trước 2026-11-19. Remote có origin/HEAD=develop, develop, master, feat/inapp-message-dev, feat/send-message-order, fix/check-logs, hotfix/kafka. Chờ user xác nhận baseRef origin/develop trước khi chuyển sang verified."
   - id: orca-manager
     name: Orca Manager
     selector: name:Orca Manager
