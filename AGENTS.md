@@ -74,6 +74,14 @@ Trước khi triển khai feature mới:
 
 Có thể làm các bước 1-7 bằng `scripts/new-task.sh <feature-key> --repo <id> [--repo <id>...]` (mặc định chỉ in kế hoạch; `--apply` mới tạo worktree orca-manager + repo nghiệp vụ và task record từ TEMPLATE, rồi commit task record). Script chỉ dùng baseRef trong config, tái sử dụng worktree có sẵn, dừng ở repo `needs-confirmation` (cần user xác nhận rồi `--confirm-base <id>`), không dispatch worker.
 
+### Quy ước tạo task/worktree mới (user chốt 2026-11-23)
+
+- Mỗi repo nghiệp vụ chỉ MỘT worktree/feature, cùng branch `feat/<feature-key>` với worktree orca-manager của feature. Không tạo thêm worktree "con" riêng cho cùng repo; hai worktree cùng repo không được trùng branch.
+- "Parent" là quan hệ lineage trong Orca, không phải worktree mới: sau `scripts/new-task.sh ... --apply`, treo worktree repo nghiệp vụ dưới worktree orca-manager của feature bằng `orca worktree set --worktree path:<nghiệp vụ> --parent-worktree path:<orca-manager feature>` (sidebar hiện "N children", như `seller-chat-bot`).
+- Tên hiển thị/branch/thư mục không chứa hậu tố vai trò (`-child`, `-parent`). Thiếu feature-key thì hỏi một lần, không gợi ý hậu tố; repo user không nêu thì không đoán.
+- Orca tự đặt branch không có `feat/`; phải đổi lại (`new-task.sh` đã làm; tạo tay thì `git branch -m`).
+- Gỡ worktree/branch chỉ khi user nói rõ; kiểm tra sạch và 0 commit trước.
+
 ## 4. Safety
 
 - Không reset, force-checkout, xóa/remove worktree hoặc ghi đè thay đổi chưa commit, file untracked, commit, worktree có sẵn khi chưa có approval rõ.
