@@ -154,6 +154,14 @@ repositories:
     baseRef: origin/develop
     status: needs-confirmation
     notes: "Có trong Orca (/Users/android/orca/bidu-chat-backend) nhưng chưa đăng ký trong config trước 2026-11-19. Remote có origin/HEAD=develop, develop, master, feat/inapp-message-dev, feat/send-message-order, fix/check-logs, hotfix/kafka. Chờ user xác nhận baseRef origin/develop trước khi chuyển sang verified."
+  - id: ios-app
+    name: bidu-ios-app
+    selector: name:bidu-ios-app
+    remote: git@gitlab.com:bithumb.vn/bidu-ios-app.git
+    kind: ios
+    baseRef: origin/develop
+    status: verified
+    notes: Đăng ký 2026-11-26 theo yêu cầu user. Git root là Desktop/android/bidu-ios/bidu-ios-app (BithumbFashion là thư mục con/target Xcode). origin/HEAD=develop. Checkout chính đang ở develop có thay đổi local (project.pbxproj, xcscheme, BiduDev-Info.plist); worktree mới tạo từ origin/develop không chứa chúng.
   - id: orca-manager
     name: Orca Manager
     selector: name:Orca Manager
