@@ -296,7 +296,7 @@ def cmd_verdict(a):
     sha = m.group(1) if m else None
     rows = {}
     for line in text[2:]:
-        mm = re.match(r"\s*(AC-\d+)\s*\|\s*(PASS|FAIL|NEEDS_REVIEW)\s*\|\s*evidence:\s*\"([^\"]*)\"", line)
+        mm = re.match(r'\s*(AC-\d+)\s*\|\s*(PASS|FAIL|NEEDS_REVIEW)\s*\|\s*evidence:\s*"(.+?)"\s*\|', line)
         if mm:
             rows[mm.group(1)] = mm.group(2)
     expected = {x["id"] for x in led["ac"]}
@@ -352,9 +352,21 @@ def cmd_dispatch(a):
         die("role phải là planner|generator|evaluator")
     if a.role == "planner" and led["planner_runs"] >= 1 + cfg["limits"]["planner_reruns_max"]:
         die("Planner đã dùng hết lượt (mặc định 1 + tối đa 1 chạy lại có lý do)")
+    if a.role == "evaluator" and sum(1 for x in led["sessions"] if x["role"] == "evaluator") >= cfg["tiers"][led["tier"]]["evaluator_runs_max"]:
+        die("đã đạt evaluator_runs_max của tier; escalate lên user")
     if len(active_sessions(led)) >= cfg["limits"]["max_active_sessions"]:
         die("đã đạt max_active_sessions; chờ phiên khác settle")
+    if (a.override_agent or a.override_model) and not a.standin_reason:
+        die("override agent/model chỉ dùng cho kiểm thử, bắt buộc --standin-reason")
     cmd = _dispatch_cmd(led, a, a.role, cfg, {})
+    if a.override_agent or a.override_model:
+        cmd = [c for c in cmd]
+        i = cmd.index("--agent") if "--agent" in cmd else None
+        if i is not None:
+            cmd[i + 1] = a.override_agent or cmd[i + 1]
+            cmd[i + 3] = a.override_model or cmd[i + 3]
+            if "--effort" in cmd:
+                j = cmd.index("--effort"); del cmd[j:j + 2]
     if not a.apply:
         print(json.dumps({"dry_run": True, "argv_preview": [c if i != len(cmd) - 2 else "<spec>" for i, c in enumerate(cmd)]}, ensure_ascii=False, indent=2))
         print("(thêm --apply để dispatch thật)")
@@ -373,7 +385,14 @@ def cmd_dispatch(a):
             "launch_effective": (r.get("launch") or {}).get("effective"),
             "state": "running" if state == "ready" else "failed", "orca_state": state,
             "failed_stage": r.get("failedStage"), "error": d.get("error", {}).get("message") if not d.get("ok") else None,
-            "started_at": now(), "ended_at": None, "spec": a.spec}
+            "started_at": now(), "ended_at": None, "spec": a.spec,
+            "standin": {"reason": a.standin_reason, "agent": a.override_agent, "model": a.override_model} if a.standin_reason else None}
+    if sess["dispatch_id"] and not sess["terminal"]:
+        rc2, out2, _ = sh([ORCA, "orchestration", "worker-show", "--dispatch", sess["dispatch_id"], "--json"])
+        try:
+            sess["terminal"] = json.loads(out2)["result"]["worker"].get("agentTerminalHandle")
+        except Exception:
+            sess["terminal"] = None
     if a.role == "planner":
         led["planner_runs"] += 1
     led["sessions"].append(sess)
@@ -432,6 +451,18 @@ def cmd_release(a):
     save_ledger(led)
 
 
+def cmd_fix(a):
+    led = load_ledger(a.key)
+    cfg = room_cfg()
+    limit = cfg["tiers"][led["tier"]]["max_fix_rounds"]
+    if led["fix_rounds"] >= limit:
+        die(f"đã đạt {limit} vòng sửa của tier {led['tier']}: dừng, escalate lên user (không tự thêm vòng)")
+    led["fix_rounds"] += 1
+    led.setdefault("fix_log", []).append({"round": led["fix_rounds"], "reason": a.reason, "at": now()})
+    save_ledger(led)
+    print(json.dumps({"fix_round": led["fix_rounds"], "limit": limit, "reason": a.reason}, ensure_ascii=False))
+
+
 def cmd_status(a):
     led = load_ledger(a.key)
     summ = {k: led[k] for k in ("key", "state", "tier", "room_version", "room_sha", "run_id", "fix_rounds", "planner_runs")}
@@ -452,11 +483,13 @@ def main():
     g = sub.add_parser("gates"); g.add_argument("key"); g.add_argument("repo_id"); g.add_argument("--sha"); g.set_defaults(f=cmd_gates)
     v = sub.add_parser("verdict"); v.add_argument("key"); v.add_argument("file"); v.set_defaults(f=cmd_verdict)
     d = sub.add_parser("dispatch"); d.add_argument("key"); d.add_argument("role"); d.add_argument("--worktree", required=True)
-    d.add_argument("--spec", required=True); d.add_argument("--run-id"); d.add_argument("--terminal"); d.add_argument("--apply", action="store_true"); d.set_defaults(f=cmd_dispatch)
+    d.add_argument("--spec", required=True); d.add_argument("--run-id"); d.add_argument("--terminal"); d.add_argument("--apply", action="store_true")
+    d.add_argument("--override-agent"); d.add_argument("--override-model"); d.add_argument("--standin-reason"); d.set_defaults(f=cmd_dispatch)
     r = sub.add_parser("reuse"); r.add_argument("key"); r.add_argument("dispatch_id"); r.add_argument("--worktree", required=True)
     r.add_argument("--spec", required=True); r.add_argument("--apply", action="store_true"); r.set_defaults(f=cmd_reuse)
     se = sub.add_parser("session"); se.add_argument("key"); se.add_argument("dispatch_id"); se.add_argument("--state", required=True, choices=["settled", "interrupted", "released", "running", "failed"]); se.set_defaults(f=cmd_session)
     rl = sub.add_parser("release"); rl.add_argument("key"); rl.add_argument("dispatch_id"); rl.add_argument("--apply", action="store_true"); rl.set_defaults(f=cmd_release)
+    fx = sub.add_parser("fix"); fx.add_argument("key"); fx.add_argument("--reason", required=True); fx.set_defaults(f=cmd_fix)
     st = sub.add_parser("status"); st.add_argument("key"); st.set_defaults(f=cmd_status)
     a = ap.parse_args()
     a.f(a)

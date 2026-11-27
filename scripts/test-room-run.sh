@@ -73,6 +73,10 @@ nchk "11 PASS với AC FAIL bị hạ cấp" grep -q '"verdict": "PASS"' "$T/vb.
 printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "a"\nAC-02 | PASS | evidence: "b"\n' "$BAD" > "$T/v-nogate.txt"
 "$R" verdict k1 "$T/v-nogate.txt" > "$T/vn.json" 2>&1
 chk "12 PASS không có gate đạt bị hạ NEEDS_REVIEW" grep -q '"verdict": "NEEDS_REVIEW"' "$T/vn.json"
+# 12b. evidence có dấu ngoặc kép bên trong vẫn được phân tích đúng (AC không bị coi là thiếu)
+printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "gate ok=True" | ok\nAC-02 | PASS | evidence: "raise TypeError("x")" / "isinstance" | ok\n' "$GOOD" > "$T/v-quote.txt"
+"$R" verdict k1 "$T/v-quote.txt" > "$T/vq.json" 2>&1
+chk "12b evidence có dấu nháy kép vẫn đủ AC" grep -q '"verdict": "PASS"' "$T/vq.json"
 # 13. verdict định dạng sai bị từ chối
 printf 'OK\nhead_sha: %s\n' "$GOOD" > "$T/v-fmt.txt"
 nchk "13 verdict sai định dạng bị từ chối" "$R" verdict k1 "$T/v-fmt.txt"
