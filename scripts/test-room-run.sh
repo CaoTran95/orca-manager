@@ -183,5 +183,15 @@ chk "35b completion được ghi vào ledger" python3 -c "import json;d=json.loa
 # 36. confirm từ chối khi sha báo cáo không khớp HEAD thật
 nchk "36 confirm từ chối khi sha không khớp" "$R" confirm k2 sandbox "$GL" --expect-sha deadbeef
 
+# 37-39. khuôn dispatch: render từ snapshot đã pin, không còn placeholder, lấy log gate đúng
+"$R" start k4 --repo sandbox="$T/repo" --request "Yêu cầu render" --ac "$T/ac.txt" --apply >/dev/null 2>&1
+printf 'FAILED (failures=1): TypeError not raised\n' > "$T/gatelog.txt"
+EV=$("$R" render k4 dispatch-evaluator --sha "$GOOD" --pack "$T/pack.out" 2>/dev/null)
+chk "37 render evaluator có head_sha và không còn placeholder" grep -q "head_sha" "$EV"
+nchk "37b không còn {{ trong khuôn đã render" grep -q "{{" "$EV"
+FX=$("$R" render k4 dispatch-generator-fix --sha "$GOOD" --failed-gate G-test --gate-log "$T/gatelog.txt" --spec "$T/spec.md" 2>/dev/null)
+chk "38 render fix đưa đúng log gate vào spec" grep -q "TypeError not raised" "$FX"
+nchk "39 khuôn không tồn tại bị từ chối" "$R" render k4 khong-co-khuon
+
 echo; echo "room-run tests: $pass PASS, $fail FAIL"
 [ "$fail" -eq 0 ]
