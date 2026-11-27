@@ -590,6 +590,48 @@ def cmd_confirm(a):
     sys.exit(0 if not problems else 1)
 
 
+def cmd_render(a):
+    """Điền khuôn dispatch (rooms/software-dev/templates, lấy từ snapshot đã pin) từ ledger; không gọi LLM."""
+    led = load_ledger(a.key)
+    tpl_path = os.path.join(led["snapshot"], "templates", f"{a.template}.md")
+    if not os.path.exists(tpl_path):
+        die(f"không có khuôn {a.template} trong snapshot")
+    rid = a.repo or next(iter(led["repos"]))
+    if rid not in led["repos"]:
+        die(f"repo {rid} không thuộc task")
+    r = led["repos"][rid]
+    req = open(led["request_file"], encoding="utf-8").read().strip() if led.get("request_file") and os.path.exists(led["request_file"]) else led.get("request", "")
+    ac_text = led.get("ac_source", "").strip()
+    done = []
+    gcfg = load_yaml(os.path.join(led["snapshot"], "gates", f"{rid}.yaml"))
+    for c in gcfg.get("commands", []):
+        done.append("- " + c["cmd"])
+    head = a.sha or led["head"].get(rid) or r["base_sha"]
+    vals = {
+        "KEY": led["key"], "REQUEST": req, "AC": ac_text, "REPOS": f"{rid} ({r['path']})",
+        "SCOPE": ", ".join(led["scope"].get(rid, [])), "BASE": r["base_sha"], "HEAD": head,
+        "DONE_CMDS": "\n".join(done), "PACK": a.pack or "", "SPEC": a.spec or "",
+        "FAILED_GATE": a.failed_gate or "", "GATE_LOG": "",
+    }
+    if a.gate_log:
+        vals["GATE_LOG"] = open(a.gate_log, encoding="utf-8").read()[-1500:]
+    for kv in a.var or []:
+        name, _, v = kv.partition("=")
+        vals[name] = open(v[1:], encoding="utf-8").read() if v.startswith("@") else v
+    text = open(tpl_path, encoding="utf-8").read()
+    for name, val in vals.items():
+        text = text.replace("{{" + name + "}}", val)
+    left = sorted(set(re.findall(r"\{\{([A-Z_]+)\}\}", text)))
+    if left:
+        die("thiếu biến: " + ", ".join(left) + " (truyền bằng --var NAME=VAL|@FILE)")
+    out_dir = os.path.join(RUNTIME, "handoff", led["key"])
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, f"{a.name or a.template}.md")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(out)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="room-run")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -609,6 +651,10 @@ def main():
     sp = sub.add_parser("stop"); sp.add_argument("key"); sp.add_argument("dispatch_id"); sp.add_argument("--apply", action="store_true"); sp.set_defaults(f=cmd_stop)
     ac = sub.add_parser("ac-sync"); ac.add_argument("key"); ac.add_argument("--planner-dispatch", required=True); ac.add_argument("--file", required=True); ac.set_defaults(f=cmd_ac_sync)
     cf = sub.add_parser("confirm"); cf.add_argument("key"); cf.add_argument("repo_id"); cf.add_argument("dispatch_id"); cf.add_argument("--expect-sha"); cf.set_defaults(f=cmd_confirm)
+    rd = sub.add_parser("render"); rd.add_argument("key"); rd.add_argument("template")
+    rd.add_argument("--repo"); rd.add_argument("--sha"); rd.add_argument("--spec"); rd.add_argument("--pack")
+    rd.add_argument("--failed-gate"); rd.add_argument("--gate-log"); rd.add_argument("--var", action="append"); rd.add_argument("--name")
+    rd.set_defaults(f=cmd_render)
     fx = sub.add_parser("fix"); fx.add_argument("key"); fx.add_argument("--reason", required=True); fx.set_defaults(f=cmd_fix)
     st = sub.add_parser("status"); st.add_argument("key"); st.set_defaults(f=cmd_status)
     a = ap.parse_args()
