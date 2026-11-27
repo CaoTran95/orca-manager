@@ -78,7 +78,7 @@ printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "a"\nAC-02 | PASS | evidenc
 "$R" verdict k1 "$T/v-nogate.txt" > "$T/vn.json" 2>&1
 chk "12 PASS không có gate đạt bị hạ NEEDS_REVIEW" grep -q '"verdict": "NEEDS_REVIEW"' "$T/vn.json"
 # 12b. evidence có dấu ngoặc kép bên trong vẫn được phân tích đúng (AC không bị coi là thiếu)
-printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "gate ok=True" | ok\nAC-02 | PASS | evidence: "raise TypeError("x")" / "isinstance" | ok\n' "$GOOD" > "$T/v-quote.txt"
+printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "def add(a, b):" | ok\nAC-02 | PASS | evidence: "raise TypeError("numbers only")" | ok\n' "$GOOD" > "$T/v-quote.txt"
 "$R" verdict k1 "$T/v-quote.txt" > "$T/vq.json" 2>&1
 chk "12b evidence có dấu nháy kép vẫn đủ AC" grep -q '"verdict": "PASS"' "$T/vq.json"
 # 13. verdict định dạng sai bị từ chối
@@ -156,6 +156,11 @@ chk "30b ledger vẫn running khi Orca từ chối release" python3 -c "import j
 # 31. stop --apply: Orca xác nhận => ledger interrupted
 "$R" stop k2 "$RD" --apply >/dev/null 2>&1
 chk "31 stop xác nhận => ledger interrupted" python3 -c "import json;d=json.load(open('$T/rt/ledger/k2.json'));assert [s for s in d['sessions'] if s['dispatch_id']=='$RD'][0]['state']=='interrupted'"
+
+# 32. bằng chứng không trích được từ pack/diff => PASS bị hạ NEEDS_REVIEW
+printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "dòng không tồn tại trong pack" | x\nAC-02 | PASS | evidence: "raise TypeError("numbers only")" | ok\n' "$GOOD" > "$T/v-ungr.txt"
+"$R" verdict k1 "$T/v-ungr.txt" > "$T/vu.json" 2>&1
+chk "32 evidence không trích được => NEEDS_REVIEW" grep -q '"verdict": "NEEDS_REVIEW"' "$T/vu.json"
 
 echo; echo "room-run tests: $pass PASS, $fail FAIL"
 [ "$fail" -eq 0 ]

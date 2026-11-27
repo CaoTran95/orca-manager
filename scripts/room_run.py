@@ -295,15 +295,31 @@ def cmd_verdict(a):
         problems.append("dòng 2 thiếu head_sha")
     sha = m.group(1) if m else None
     rows = {}
+    quotes = {}
     for line in text[2:]:
         mm = re.match(r'\s*(AC-\d+)\s*\|\s*(PASS|FAIL|NEEDS_REVIEW)\s*\|\s*evidence:\s*"(.+?)"\s*\|', line)
         if mm:
             rows[mm.group(1)] = mm.group(2)
+            quotes[mm.group(1)] = mm.group(3)
     expected = {x["id"] for x in led["ac"]}
     missing = expected - set(rows)
     if missing:
         problems.append("thiếu AC: " + ", ".join(sorted(missing)))
+    # Bằng chứng phải trích được từ pack hoặc diff của các repo (so khớp sau khi chuẩn hoá khoảng trắng).
+    corpus = []
+    pack = os.path.join(RUNTIME, "packs", a.key, "evaluator.md")
+    if os.path.exists(pack):
+        corpus.append(open(pack, encoding="utf-8").read())
+    for r in led["repos"].values():
+        rc, dif, _ = sh(["git", "-C", r["path"], "diff", r["base_sha"], sha or led["head"].get(next(iter(led["repos"])))])
+        corpus.append(dif)
+    norm = re.sub(r"\s+", " ", "\n".join(corpus))
+    ungrounded = [i for i, q in quotes.items() if re.sub(r"\s+", " ", q).strip() not in norm]
+    if ungrounded:
+        problems.append("bằng chứng không trích được từ pack/diff: " + ", ".join(sorted(ungrounded)))
     final = v
+    if ungrounded and v != "NEEDS_REVIEW":
+        final = "NEEDS_REVIEW"; problems.append("bằng chứng không kiểm chứng được → hạ thành NEEDS_REVIEW")
     if v == "PASS":
         if any(rows.get(i) != "PASS" for i in expected):
             final = "NEEDS_REVIEW"; problems.append("PASS nhưng có AC không PASS → hạ thành NEEDS_REVIEW")
