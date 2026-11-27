@@ -312,11 +312,14 @@ def cmd_verdict(a):
             final = "NEEDS_REVIEW"; problems.append("PASS không có cổng cơ học đạt cho đúng head_sha → hạ thành NEEDS_REVIEW")
         if sha and any(sha != led["head"].get(rid) for rid in led["repos"]) and sha not in led["head"].values():
             final = "NEEDS_REVIEW"; problems.append("head_sha không khớp revision đã gate")
+    if v not in VERDICTS or sha is None:
+        print(json.dumps({"rejected": True, "problems": problems}, ensure_ascii=False, indent=2))
+        sys.exit(2)
     rec = {"verdict": final, "raw": v, "head_sha": sha, "rows": rows, "problems": problems, "file": a.file, "at": now()}
     led["verdicts"].append(rec)
     save_ledger(led)
     print(json.dumps(rec, ensure_ascii=False, indent=2))
-    sys.exit(0 if not problems or final != "PASS" else 1)
+    sys.exit(0)
 
 
 def active_sessions(led):
