@@ -152,3 +152,6 @@ Feature worktree không tự sync; Harness mới chỉ có hiệu lực khi CLAU
 
 - **Follow-up sau `worker_done`**: worker đã settle không nhận thêm qua `orchestration send`. Gửi vòng sửa vào terminal worker đang sống: `orca terminal send --terminal <handle> --enter --text "<yêu cầu sửa cụ thể>"`, chờ `orca terminal wait --terminal <handle> --for tui-idle`, rồi đọc kết quả giới hạn bằng `orca terminal read --terminal <handle> --limit 40`. Ack delivery cũ bằng `orchestration check --ack <delivery_id>`. Tính vào giới hạn 2 vòng sửa; ghi vòng vào task file.
 - **Worktree thiếu môi trường chạy test** (ví dụ `.venv`): không cài/tạo venv trong repo và không để worker tự cài. Tìm môi trường sẵn có của cùng repo (`ls -d <workspaces>/<repo>/*/.venv`), chỉ cho worker dùng để chạy (không sửa), nêu rõ đường dẫn trong yêu cầu sửa. Không có môi trường phù hợp -> `BLOCKED`, ghi lý do, hỏi người dùng; không báo test pass khi chưa chạy.
+
+## Phòng Software Development (pilot)
+Khi người dùng yêu cầu dùng phòng Software Development, làm theo `docs/ROOM_SOFTWARE_DEV_RUNBOOK.md` (tiếp nhận, Planner, Generator, cổng cơ học, Evaluator, kết thúc). Định nghĩa phòng: `rooms/software-dev/`; công cụ hỗ trợ: `scripts/room-run.sh`.
