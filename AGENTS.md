@@ -6,7 +6,7 @@ Nguồn sự thật: `config/repositories.yaml` (repo + `baseRef`), `config/skil
 
 ## 1. Harness ownership & isolation
 
-Harness = `CLAUDE.md`, `AGENTS.md`, `.cursor/`, `.claude/skills/`, `config/`, `scripts/`, `docs/LEADER_PLAYBOOK.md`, `docs/ORCA_MANAGER_GUIDE.md`, `docs/tasks/{README,TEMPLATE,HANDOFF_TEMPLATE}.md`, management skills.
+Harness = `CLAUDE.md`, `AGENTS.md`, `.cursor/`, `.claude/skills/`, `config/`, `scripts/`, `rooms/`, `docs/LEADER_PLAYBOOK.md`, `docs/ORCA_MANAGER_GUIDE.md`, `docs/tasks/{README,TEMPLATE,HANDOFF_TEMPLATE}.md`, management skills.
 
 - Chỉ worktree `main` của Orca Manager được sửa Harness.
 - Worktree `feat/*` của Orca Manager chỉ được tạo/sửa task record được phân quyền (guard kiểm tra, không chỉ dựa vào tên file):

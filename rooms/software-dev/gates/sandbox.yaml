@@ -1,0 +1,6 @@
+# Lệnh kiểm cho repo sandbox (P1.c). Repo nghiệp vụ thật: lấy lệnh từ CLAUDE.md/AGENTS.md của chính repo đó.
+repo: sandbox
+scope_default: ["calc.py", "test_calc.py"]   # task ghi đè bằng --scope khi start
+commands:
+  - {id: G-compile, cmd: "python3 -m py_compile calc.py", required: true, timeout_s: 120}
+  - {id: G-test, cmd: "python3 -m unittest -q test_calc", required: true, timeout_s: 300}

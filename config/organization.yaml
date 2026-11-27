@@ -16,3 +16,13 @@ signoff_levels: [worker_result, lead_confirmed, verifier, owner]   # bốn mức
 project_states: [INTAKE, PLANNING, PLAN_REVIEW, APPROVED, IMPLEMENTING, DEPT_REVIEW, VERIFYING, ACCEPTANCE, DONE, BLOCKED, PAUSED, CANCELLED, FAILED]
 task_states: [TODO, READY, IN_PROGRESS, REVIEW, DONE, BLOCKED, FAILED, WAITING_APPROVAL]
 approval_gates: [plan, change, acceptance]
+
+# Phòng quy trình dùng chung (không gắn repo). Định nghĩa: rooms/<id>/ (pin theo SHA khi task start).
+# Vai trò trong phòng là leaf ở depth 2 (may_dispatch: false); Manager của task là điểm điều phối duy nhất.
+rooms:
+  - id: software-dev
+    path: rooms/software-dev
+    status: pilot
+    roles: [planner, generator, evaluator]
+    tiers: {T0: direct_dispatch, T1: harness_v2_lite, T2: harness_v1_sprint}
+    helper: scripts/room-run.sh   # công cụ hỗ trợ, không phải tầng điều phối

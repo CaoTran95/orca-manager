@@ -1,0 +1,40 @@
+# Phòng Software Development (Token-Efficient Three-Agent Harness). Chỉ sửa ở Orca Manager/main.
+# Định nghĩa được pin theo commit SHA khi task bắt đầu (scripts/room-run.sh start). Task đang chạy không đổi khi file này đổi.
+version: 1.0.0
+id: software-dev
+status: pilot              # pilot | active; pilot = chưa dùng cho task thực tế
+roles:
+  planner:
+    agent: claude
+    model: sonnet
+    effort: high
+    may_dispatch: false    # leaf ở depth 2
+    writes: task_record_spec_only
+  generator:
+    agent: codex
+    model: gpt-6-luna
+    effort: medium
+    may_dispatch: false
+    writes: repo_worktree_assigned_only
+  evaluator:
+    agent: claude
+    model: haiku
+    effort: null          # Orca từ chối --effort cho haiku (kiểm chứng 2026-11-27); không truyền
+    may_dispatch: false
+    writes: evidence_only
+tiers:
+  T0: {room: false, workflow: direct_dispatch_existing}
+  T1: {room: true, workflow: harness_v2_lite, planner_runs: 1, max_fix_rounds: 2, evaluator_runs_max: 3}
+  T2: {room: true, workflow: harness_v1_sprint, planner_runs: 1, max_fix_rounds: 2, evaluator_runs_max: 3, sprint_contract: true}
+default_tier: T1
+limits:
+  max_active_sessions: 3
+  timeout_ms: {planner: 900000, generator: 1800000, evaluator: 600000}
+  planner_reruns_max: 1
+  escalation_sonnet_max_per_task: 1
+gates:
+  built_in: [G-revision, G-clean, G-scope]   # luôn chạy
+  repo_file: "rooms/software-dev/gates/<repo-id>.yaml"  # lệnh kiểm của từng repo; thiếu file = không được dispatch Evaluator
+pack:
+  planner_max_bytes: 8000
+  evaluator_max_bytes: 6000

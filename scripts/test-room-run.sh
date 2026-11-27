@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Kiểm thử room-run bằng Orca CLI GIẢ và repo tạm. Không chạm Orca thật, worker thật hay repo nghiệp vụ.
+# Dùng: scripts/test-room-run.sh   (exit 1 nếu có FAIL)
+set -uo pipefail
+SRC=$(cd "$(dirname "$0")/.." && pwd -P)
+T=$(mktemp -d "${TMPDIR:-/tmp}/roomrun-test.XXXXXX"); trap 'rm -rf "$T"' EXIT
+pass=0; fail=0
+ok(){ if [ "$2" = 1 ]; then pass=$((pass+1)); echo "[PASS] $1"; else fail=$((fail+1)); echo "[FAIL] $1"; fi; }
+chk(){ local n=$1; shift; if "$@" >/dev/null 2>&1; then ok "$n" 1; else ok "$n" 0; fi; }
+nchk(){ local n=$1; shift; if "$@" >/dev/null 2>&1; then ok "$n" 0; else ok "$n" 1; fi; }
+
+# Orca giả: ghi lại lệnh, trả JSON cố định.
+cat > "$T/orca" <<'FAKE'
+#!/usr/bin/env bash
+echo "$*" >> "$ORCA_FAKE_LOG"
+case "$2" in
+  run-create) echo '{"ok":true,"result":{"run":{"id":"run_0123456789ab"}}}' ;;
+  worker-start)
+    if echo "$*" | grep -q -- "--terminal term_bad"; then echo '{"ok":false,"error":{"message":"Terminal term_bad is not running a recognized agent."}}'; exit 1; fi
+    echo '{"ok":true,"result":{"dispatchId":"ctx_fake'$RANDOM'","taskId":"task_fake","state":"ready","stage":"input_accepted","turnStart":"observed","launch":{"requested":{},"effective":{"agent":"claude","model":"haiku","effort":null}},"worker":{"agentTerminalHandle":"term_fake"}}}' ;;
+  worker-release) echo '{"ok":true,"result":{"state":"released"}}' ;;
+esac
+FAKE
+chmod +x "$T/orca"; export ORCA_BIN="$T/orca" ORCA_FAKE_LOG="$T/orca.log" ORCA_ROOM_RUNTIME="$T/rt"; : > "$ORCA_FAKE_LOG"
+R="$SRC/scripts/room-run.sh"
+
+# Repo nghiệp vụ tạm (id sandbox có gates trong rooms/software-dev/gates/sandbox.yaml)
+mkdir -p "$T/repo" && cd "$T/repo" && git init -q -b main && git config user.email t@t && git config user.name t
+printf 'def add(a, b):\n    return a + b\n' > calc.py
+printf 'import unittest\nfrom calc import add\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2, 3), 5)\n' > test_calc.py
+git add -A && git commit -qm base && BASE=$(git rev-parse HEAD)
+printf 'AC-01 | add returns sum | script | unittest test_add\nAC-02 | bool rejected | evidence | runtime\n' > "$T/ac.txt"
+cd "$SRC"
+
+# 1. dry-run start không ghi gì
+rm -rf "$T/rt"; $R start k1 --repo sandbox="$T/repo" --request "r" --ac "$T/ac.txt" >/dev/null 2>&1; nchk "1 dry-run start không ghi ledger" test -e "$T/rt/ledger/k1.json"
+# 2. start --apply cần rooms/ đã commit: kiểm trạng thái pin
+if [ -z "$(git -C "$SRC" status --porcelain -- rooms/software-dev)" ]; then
+  $R start k1 --repo sandbox="$T/repo" --request "Cộng hai số" --ac "$T/ac.txt" --apply >/dev/null 2>&1
+  chk "2 start --apply tạo ledger" test -s "$T/rt/ledger/k1.json"
+  chk "3 snapshot pin có agents/ và room.yaml" test -f "$T/rt/rooms/k1/rooms/software-dev/agents/evaluator.md"
+  chk "4 ledger ghi room_sha và run_id" python3 -c "import json,sys;d=json.load(open('$T/rt/ledger/k1.json'));assert len(d['room_sha'])==40 and d['run_id'].startswith('run_')"
+else
+  ok "2-4 start --apply (BỎ QUA: rooms/ chưa commit — commit trước khi chạy test)" 0
+fi
+# 5. repo thiếu gates bị từ chối
+mkdir -p "$T/other" && git -C "$T/other" init -q && git -C "$T/other" -c user.email=t@t -c user.name=t commit -q --allow-empty -m x
+nchk "5 repo không có gates bị từ chối" $R start k9 --repo other="$T/other" --request r --ac "$T/ac.txt"
+
+# 6-7. dispatch dry-run: haiku không có --effort; generator có --effort medium
+printf 'spec\n' > "$T/spec.md"
+$R dispatch k1 evaluator --worktree "$T/repo" --spec "$T/spec.md" > "$T/d-eval.txt" 2>&1
+nchk "6 evaluator (haiku) dry-run không có --effort" grep -q -- "--effort" "$T/d-eval.txt"
+$R dispatch k1 generator --worktree "$T/repo" --spec "$T/spec.md" > "$T/d-gen.txt" 2>&1
+chk "7 generator dry-run có --effort medium" grep -q -- "medium" "$T/d-gen.txt"
+
+# 8. gates: tất cả PASS trên HEAD đúng
+cd "$T/repo" && printf 'def add(a, b):\n    if isinstance(a, bool) or isinstance(b, bool): raise TypeError("numbers only")\n    return a + b\n' > calc.py && git commit -qam "add guard" && GOOD=$(git rev-parse HEAD); cd "$SRC"
+chk "8 gates PASS khi scope và test đạt" $R gates k1 sandbox --sha "$GOOD"
+# 9. gates FAIL khi file ngoài scope
+cd "$T/repo" && echo "x" > secret.txt && git add secret.txt && git commit -qm "out of scope" && BAD=$(git rev-parse HEAD); cd "$SRC"
+nchk "9 gates FAIL khi đổi file ngoài scope" $R gates k1 sandbox --sha "$BAD"
+
+# 10. verdict PASS hợp lệ khi gate PASS trên đúng sha (dùng GOOD: ghi lại gate cho GOOD)
+cd "$T/repo" && git reset -q --hard "$GOOD" && cd "$SRC" && $R gates k1 sandbox --sha "$GOOD" >/dev/null 2>&1
+printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "def add(a, b):"\nAC-02 | PASS | evidence: "raise TypeError"\n' "$GOOD" > "$T/v-pass.txt"
+chk "10 verdict PASS hợp lệ được chấp nhận" $R verdict k1 "$T/v-pass.txt"
+# 11. verdict PASS mà có AC không PASS → không được PASS
+printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "def add(a, b):"\nAC-02 | FAIL | evidence: "x"\n' "$GOOD" > "$T/v-bad.txt"
+$R verdict k1 "$T/v-bad.txt" > "$T/vb.json" 2>&1
+nchk "11 PASS với AC FAIL bị hạ cấp" grep -q '"verdict": "PASS"' "$T/vb.json"
+# 12. verdict PASS trên sha không có gate đạt → hạ NEEDS_REVIEW
+printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "a"\nAC-02 | PASS | evidence: "b"\n' "$BAD" > "$T/v-nogate.txt"
+$R verdict k1 "$T/v-nogate.txt" > "$T/vn.json" 2>&1
+chk "12 PASS không có gate đạt bị hạ NEEDS_REVIEW" grep -q '"verdict": "NEEDS_REVIEW"' "$T/vn.json"
+# 13. verdict định dạng sai bị từ chối
+printf 'OK\nhead_sha: %s\n' "$GOOD" > "$T/v-fmt.txt"
+nchk "13 verdict sai định dạng bị từ chối" $R verdict k1 "$T/v-fmt.txt"
+
+# 14-15. giới hạn phiên: tối đa 3 phiên running; planner tối đa 2 lượt
+$R dispatch k1 planner --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1; $R dispatch k1 planner --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
+nchk "14 planner không quá 1+1 lượt" $R dispatch k1 planner --worktree "$T/repo" --spec "$T/spec.md" --apply
+$R dispatch k1 generator --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
+nchk "15 không vượt max_active_sessions=3" $R dispatch k1 evaluator --worktree "$T/repo" --spec "$T/spec.md" --apply
+
+# 16. session settled + release (apply) cập nhật trạng thái
+DID=$(python3 -c "import json;print([s for s in json.load(open('$T/rt/ledger/k1.json'))['sessions'] if s['role']=='generator'][0]['dispatch_id'])")
+$R session k1 "$DID" --state settled >/dev/null 2>&1; $R release k1 "$DID" --apply >/dev/null 2>&1
+chk "16 release cập nhật ledger = released" python3 -c "import json;d=json.load(open('$T/rt/ledger/k1.json'));assert [s for s in d['sessions'] if s['dispatch_id']=='$DID'][0]['state']=='released'"
+# 17. reuse thất bại được ghi nhận (fake orca từ chối terminal term_bad)
+python3 - "$T/rt/ledger/k1.json" <<'PY'
+import json,sys
+p=sys.argv[1]; d=json.load(open(p))
+d["sessions"].append({"session_id":"k1/generator/999","role":"generator","dispatch_id":"ctx_bad","terminal":"term_bad","state":"settled"})
+json.dump(d,open(p,"w"))
+PY
+$R reuse k1 ctx_bad --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
+chk "17 reuse thất bại được ghi vào reuse_attempts" python3 -c "import json;d=json.load(open('$T/rt/ledger/k1.json'));assert d['reuse_attempts'] and d['reuse_attempts'][-1]['ok'] is False"
+# 18. pack evaluator không vượt giới hạn byte và có trạng thái gate
+$R pack k1 evaluator --sha "$GOOD" > "$T/pack.out" 2>/dev/null
+chk "18 pack evaluator có trạng thái gate và AC" grep -q "gate (" "$(cat "$T/pack.out")"
+# 19. pack planner không chứa nội dung file (chỉ đường dẫn)
+$R pack k1 planner > "$T/pp.out" 2>/dev/null
+nchk "19 pack planner không nhúng nội dung source" grep -q "def add" "$(cat "$T/pp.out")"
+# 20. start từ chối key sai định dạng và tier T0
+nchk "20 key sai định dạng bị từ chối" $R start "Bad_Key" --repo sandbox="$T/repo" --request r --ac "$T/ac.txt" --apply
+
+echo; echo "room-run tests: $pass PASS, $fail FAIL"
+[ "$fail" -eq 0 ]

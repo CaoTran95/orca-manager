@@ -1,0 +1,17 @@
+# Bàn giao Generator -> Manager. Ngắn, có cấu trúc. Log lưu file, chỉ truyền đường dẫn.
+session_id:
+role: generator
+base_sha:
+head_sha:
+repos:
+  - id:
+    branch:
+    commits: []
+    files_changed: []
+self_check:
+  - cmd:
+    exit:
+    log:
+ac_claimed: []        # chỉ để đối chiếu; KHÔNG phải PASS
+open_issues: []
+needs_planner: false  # true nếu cần quyết định nghiệp vụ/kiến trúc
