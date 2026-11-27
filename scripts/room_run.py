@@ -431,23 +431,54 @@ def cmd_session(a):
     s = next((x for x in led["sessions"] if x["dispatch_id"] == a.dispatch_id), None)
     if not s:
         die("không có session")
+    if s["state"] in ("settled", "released", "interrupted", "failed") and s["state"] != a.state:
+        die(f"phiên đã kết thúc ở trạng thái {s['state']}; không ghi đè thành {a.state}")
     s["state"] = a.state
     s["ended_at"] = now()
     save_ledger(led)
     print(json.dumps(s, ensure_ascii=False, indent=2))
 
 
+def _orca_result(cmd):
+    rc, out, err = sh(cmd)
+    try:
+        d = json.loads(out)
+    except Exception:
+        d = {"ok": False, "error": {"message": (out or err)[:300]}}
+    return d
+
+
 def cmd_release(a):
+    """worker-release chỉ dùng cho worker đã settled. Chỉ ghi ledger khi Orca xác nhận ok."""
     led = load_ledger(a.key)
     cmd = [ORCA, "orchestration", "worker-release", "--dispatch", a.dispatch_id, "--json"]
     if not a.apply:
         print(json.dumps({"dry_run": True, "argv": cmd}, ensure_ascii=False))
         return
-    rc, out, err = sh(cmd)
-    print(out or err)
+    d = _orca_result(cmd)
+    print(json.dumps(d, ensure_ascii=False))
+    if not d.get("ok"):
+        die(f"Orca từ chối release: {(d.get('error') or {}).get('message')}")
     for s in led["sessions"]:
         if s["dispatch_id"] == a.dispatch_id and s["state"] != "released":
             s["state"] = "released"; s["ended_at"] = now()
+    save_ledger(led)
+
+
+def cmd_stop(a):
+    """Gián đoạn giữa chừng: worker-stop (fence dispatch + dừng terminal). Ghi 'interrupted' khi Orca xác nhận."""
+    led = load_ledger(a.key)
+    cmd = [ORCA, "orchestration", "worker-stop", "--dispatch", a.dispatch_id, "--json"]
+    if not a.apply:
+        print(json.dumps({"dry_run": True, "argv": cmd}, ensure_ascii=False))
+        return
+    d = _orca_result(cmd)
+    print(json.dumps(d, ensure_ascii=False))
+    if not d.get("ok"):
+        die(f"Orca từ chối stop: {(d.get('error') or {}).get('message')}")
+    for s in led["sessions"]:
+        if s["dispatch_id"] == a.dispatch_id and s["state"] == "running":
+            s["state"] = "interrupted"; s["ended_at"] = now()
     save_ledger(led)
 
 
@@ -489,6 +520,7 @@ def main():
     r.add_argument("--spec", required=True); r.add_argument("--apply", action="store_true"); r.set_defaults(f=cmd_reuse)
     se = sub.add_parser("session"); se.add_argument("key"); se.add_argument("dispatch_id"); se.add_argument("--state", required=True, choices=["settled", "interrupted", "released", "running", "failed"]); se.set_defaults(f=cmd_session)
     rl = sub.add_parser("release"); rl.add_argument("key"); rl.add_argument("dispatch_id"); rl.add_argument("--apply", action="store_true"); rl.set_defaults(f=cmd_release)
+    sp = sub.add_parser("stop"); sp.add_argument("key"); sp.add_argument("dispatch_id"); sp.add_argument("--apply", action="store_true"); sp.set_defaults(f=cmd_stop)
     fx = sub.add_parser("fix"); fx.add_argument("key"); fx.add_argument("--reason", required=True); fx.set_defaults(f=cmd_fix)
     st = sub.add_parser("status"); st.add_argument("key"); st.set_defaults(f=cmd_status)
     a = ap.parse_args()

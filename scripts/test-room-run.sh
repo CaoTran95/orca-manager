@@ -19,7 +19,10 @@ case "$2" in
     if echo "$*" | grep -q -- "--terminal term_bad"; then echo '{"ok":false,"error":{"message":"Terminal term_bad is not running a recognized agent."}}'; exit 1; fi
     if [ -n "${ORCA_FAKE_NOHANDLE:-}" ]; then echo '{"ok":true,"result":{"dispatchId":"ctx_nh'$RANDOM'","taskId":"task_fake","state":"ready","launch":{"requested":{},"effective":{"agent":"claude","model":"haiku","effort":null}}}}'; else echo '{"ok":true,"result":{"dispatchId":"ctx_fake'$RANDOM'","taskId":"task_fake","state":"ready","stage":"input_accepted","turnStart":"observed","launch":{"requested":{},"effective":{"agent":"claude","model":"haiku","effort":null}},"worker":{"agentTerminalHandle":"term_fake"}}}'; fi ;;
   worker-show) echo '{"ok":true,"result":{"worker":{"agentTerminalHandle":"term_shown"}}}' ;;
-  worker-release) echo '{"ok":true,"result":{"state":"released"}}' ;;
+  worker-release)
+    if [ -n "${ORCA_FAKE_REJECT_RELEASE:-}" ]; then echo '{"ok":false,"error":{"code":"dispatch_inactive","message":"ready; only settled can release"}}'; exit 1; fi
+    echo '{"ok":true,"result":{"state":"released"}}' ;;
+  worker-stop) echo '{"ok":true,"result":{"state":"stopped"}}' ;;
 esac
 FAKE
 chmod +x "$T/orca"; export ORCA_BIN="$T/orca" ORCA_FAKE_LOG="$T/orca.log" ORCA_ROOM_RUNTIME="$T/rt"; : > "$ORCA_FAKE_LOG"
@@ -139,6 +142,20 @@ chk "27 ledger giữ phiên interrupted" python3 -c "import json;d=json.load(ope
 # 28. terminal lấy từ worker-show khi worker-start không trả handle
 ORCA_FAKE_NOHANDLE=1 "$R" dispatch k2 generator --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
 chk "28 terminal lấy từ worker-show" python3 -c "import json;d=json.load(open('$T/rt/ledger/k2.json'));assert d['sessions'][-1]['terminal']=='term_shown'"
+
+# 29. không ghi đè trạng thái đã kết thúc (settled -> interrupted bị từ chối)
+SD=$(python3 -c "import json;print([s for s in json.load(open('$T/rt/ledger/k2.json'))['sessions'] if s['state']=='settled'][0]['dispatch_id'])")
+nchk "29 không ghi đè phiên settled thành interrupted" "$R" session k2 "$SD" --state interrupted
+
+# 30. Orca từ chối release (worker đang chạy) => ledger KHÔNG ghi released
+"$R" dispatch k2 generator --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
+RD=$(python3 -c "import json;print([s for s in json.load(open('$T/rt/ledger/k2.json'))['sessions'] if s['role']=='generator'][-1]['dispatch_id'])")
+ORCA_FAKE_REJECT_RELEASE=1 nchk "30a release bị Orca từ chối thì lệnh thất bại" "$R" release k2 "$RD" --apply
+chk "30b ledger vẫn running khi Orca từ chối release" python3 -c "import json;d=json.load(open('$T/rt/ledger/k2.json'));assert [s for s in d['sessions'] if s['dispatch_id']=='$RD'][0]['state']=='running'"
+
+# 31. stop --apply: Orca xác nhận => ledger interrupted
+"$R" stop k2 "$RD" --apply >/dev/null 2>&1
+chk "31 stop xác nhận => ledger interrupted" python3 -c "import json;d=json.load(open('$T/rt/ledger/k2.json'));assert [s for s in d['sessions'] if s['dispatch_id']=='$RD'][0]['state']=='interrupted'"
 
 echo; echo "room-run tests: $pass PASS, $fail FAIL"
 [ "$fail" -eq 0 ]
