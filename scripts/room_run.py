@@ -372,6 +372,8 @@ def cmd_dispatch(a):
         die("đã đạt evaluator_runs_max của tier; escalate lên user")
     if len(active_sessions(led)) >= cfg["limits"]["max_active_sessions"]:
         die("đã đạt max_active_sessions; chờ phiên khác settle")
+    if a.role == "generator" and a.apply and not led.get("ac_approved"):
+        die("chưa đồng bộ AC đã phê duyệt từ Planner (room-run ac-sync trước khi dispatch Generator)")
     if (a.override_agent or a.override_model) and not a.standin_reason:
         die("override agent/model chỉ dùng cho kiểm thử, bắt buộc --standin-reason")
     cmd = _dispatch_cmd(led, a, a.role, cfg, {})
@@ -520,6 +522,74 @@ def cmd_status(a):
     print(json.dumps(summ, ensure_ascii=False, indent=2))
 
 
+def _orca_status(dispatch_id):
+    d = _orca_result([ORCA, "orchestration", "worker-show", "--dispatch", dispatch_id, "--json"])
+    try:
+        return d["result"]["dispatch"]["status"]
+    except Exception:
+        return None
+
+
+def cmd_ac_sync(a):
+    """Đồng bộ tiêu chí nghiệm thu đã được Planner phê duyệt vào ledger. Khóa sau khi Generator được dispatch."""
+    import hashlib
+    led = load_ledger(a.key)
+    if any(s["role"] == "generator" for s in led["sessions"]):
+        die("AC đã khóa: đã có Generator; thay đổi AC phải mở task mới")
+    pl = next((x for x in led["sessions"] if x["dispatch_id"] == a.planner_dispatch and x["role"] == "planner"), None)
+    if not pl:
+        die("planner_dispatch không thuộc task này")
+    if _orca_status(a.planner_dispatch) != "completed":
+        die("Planner chưa hoàn thành trên Orca; không đồng bộ AC")
+    text = open(a.file, encoding="utf-8").read()
+    acs = parse_ac(a.file)
+    led["ac"] = acs
+    led["ac_source"] = text
+    led["ac_approved"] = {"planner_dispatch": a.planner_dispatch, "sha256": hashlib.sha256(text.encode()).hexdigest(), "count": len(acs), "at": now()}
+    save_ledger(led)
+    print(json.dumps({"ac_approved": True, "count": len(acs), "ids": [x["id"] for x in acs], "planner_dispatch": a.planner_dispatch}, ensure_ascii=False, indent=2))
+
+
+def cmd_confirm(a):
+    """Xác nhận Generator hoàn thành mà không cần worker_done: Orca status completed + commit thật + sạch + đúng scope."""
+    led = load_ledger(a.key)
+    if a.repo_id not in led["repos"]:
+        die(f"repo {a.repo_id} không thuộc task")
+    r = led["repos"][a.repo_id]
+    gen = next((x for x in led["sessions"] if x["dispatch_id"] == a.dispatch_id and x["role"] == "generator"), None)
+    if not gen:
+        die("dispatch không phải Generator của task này")
+    problems = []
+    st = _orca_status(a.dispatch_id)
+    if st != "completed":
+        problems.append(f"Orca status = {st} (cần completed)")
+    head = git_head(r["path"])
+    if not head or head == r["base_sha"]:
+        problems.append("không có commit mới so với base")
+    else:
+        rc, _, _ = sh(["git", "-C", r["path"], "merge-base", "--is-ancestor", r["base_sha"], head])
+        if rc != 0:
+            problems.append("HEAD không nằm trên base")
+    if a.expect_sha and a.expect_sha != head:
+        problems.append(f"HEAD {head} khác sha Generator báo {a.expect_sha}")
+    _, st_out, _ = sh(["git", "-C", r["path"], "status", "--porcelain"])
+    if st_out.strip():
+        problems.append("worktree không sạch sau khi Generator báo xong")
+    _, names, _ = sh(["git", "-C", r["path"], "diff", "--name-only", r["base_sha"], head])
+    files = names.split()
+    allowed = led["scope"].get(a.repo_id, [])
+    outside = [f for f in files if f not in allowed]
+    if outside:
+        problems.append("file ngoài scope: " + ", ".join(outside))
+    rec = {"dispatch_id": a.dispatch_id, "repo": a.repo_id, "head": head, "files": files, "orca_status": st, "confirmed": not problems, "problems": problems, "at": now()}
+    led.setdefault("completions", []).append(rec)
+    if not problems:
+        gen["state"] = "settled"; gen["ended_at"] = now()
+    save_ledger(led)
+    print(json.dumps(rec, ensure_ascii=False, indent=2))
+    sys.exit(0 if not problems else 1)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="room-run")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -537,6 +607,8 @@ def main():
     se = sub.add_parser("session"); se.add_argument("key"); se.add_argument("dispatch_id"); se.add_argument("--state", required=True, choices=["settled", "interrupted", "released", "running", "failed"]); se.set_defaults(f=cmd_session)
     rl = sub.add_parser("release"); rl.add_argument("key"); rl.add_argument("dispatch_id"); rl.add_argument("--apply", action="store_true"); rl.set_defaults(f=cmd_release)
     sp = sub.add_parser("stop"); sp.add_argument("key"); sp.add_argument("dispatch_id"); sp.add_argument("--apply", action="store_true"); sp.set_defaults(f=cmd_stop)
+    ac = sub.add_parser("ac-sync"); ac.add_argument("key"); ac.add_argument("--planner-dispatch", required=True); ac.add_argument("--file", required=True); ac.set_defaults(f=cmd_ac_sync)
+    cf = sub.add_parser("confirm"); cf.add_argument("key"); cf.add_argument("repo_id"); cf.add_argument("dispatch_id"); cf.add_argument("--expect-sha"); cf.set_defaults(f=cmd_confirm)
     fx = sub.add_parser("fix"); fx.add_argument("key"); fx.add_argument("--reason", required=True); fx.set_defaults(f=cmd_fix)
     st = sub.add_parser("status"); st.add_argument("key"); st.set_defaults(f=cmd_status)
     a = ap.parse_args()

@@ -18,7 +18,7 @@ case "$2" in
   worker-start)
     if echo "$*" | grep -q -- "--terminal term_bad"; then echo '{"ok":false,"error":{"message":"Terminal term_bad is not running a recognized agent."}}'; exit 1; fi
     if [ -n "${ORCA_FAKE_NOHANDLE:-}" ]; then echo '{"ok":true,"result":{"dispatchId":"ctx_nh'$RANDOM'","taskId":"task_fake","state":"ready","launch":{"requested":{},"effective":{"agent":"claude","model":"haiku","effort":null}}}}'; else echo '{"ok":true,"result":{"dispatchId":"ctx_fake'$RANDOM'","taskId":"task_fake","state":"ready","stage":"input_accepted","turnStart":"observed","launch":{"requested":{},"effective":{"agent":"claude","model":"haiku","effort":null}},"worker":{"agentTerminalHandle":"term_fake"}}}'; fi ;;
-  worker-show) echo '{"ok":true,"result":{"worker":{"agentTerminalHandle":"term_shown"}}}' ;;
+  worker-show) echo '{"ok":true,"result":{"dispatch":{"status":"completed"},"worker":{"agentTerminalHandle":"term_shown"}}}' ;;
   worker-release)
     if [ -n "${ORCA_FAKE_REJECT_RELEASE:-}" ]; then echo '{"ok":false,"error":{"code":"dispatch_inactive","message":"ready; only settled can release"}}'; exit 1; fi
     echo '{"ok":true,"result":{"state":"released"}}' ;;
@@ -88,6 +88,8 @@ nchk "13 verdict sai định dạng bị từ chối" "$R" verdict k1 "$T/v-fmt.
 # 14-15. giới hạn phiên: tối đa 3 phiên running; planner tối đa 2 lượt
 "$R" dispatch k1 planner --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1; "$R" dispatch k1 planner --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
 nchk "14 planner không quá 1+1 lượt" "$R" dispatch k1 planner --worktree "$T/repo" --spec "$T/spec.md" --apply
+PD1=$(python3 -c "import json;print([s for s in json.load(open('$T/rt/ledger/k1.json'))['sessions'] if s['role']=='planner'][0]['dispatch_id'])")
+"$R" ac-sync k1 --planner-dispatch "$PD1" --file "$T/ac.txt" >/dev/null 2>&1
 "$R" dispatch k1 generator --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
 nchk "15 không vượt max_active_sessions=3" "$R" dispatch k1 evaluator --worktree "$T/repo" --spec "$T/spec.md" --apply
 
@@ -133,6 +135,10 @@ nchk "24 gate G-test FAIL khi test đỏ (exit != 0)" "$R" gates k2 sandbox --sh
 chk "25 gate FAIL được ghi vào ledger với ok=false" python3 -c "import json;d=json.load(open('$T/rt/ledger/k2.json'));assert d['gates'][-1]['ok'] is False and d['gates'][-1]['sha']=='$BROKEN'"
 
 # 26-27. gián đoạn và phục hồi: phiên interrupted không chiếm slot, dispatch lại được, ledger giữ phiên cũ
+"$R" dispatch k2 planner --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
+PD2=$(python3 -c "import json;print([s for s in json.load(open('$T/rt/ledger/k2.json'))['sessions'] if s['role']=='planner'][0]['dispatch_id'])")
+"$R" ac-sync k2 --planner-dispatch "$PD2" --file "$T/ac.txt" >/dev/null 2>&1
+"$R" session k2 "$PD2" --state settled >/dev/null 2>&1
 "$R" dispatch k2 generator --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
 GD=$(python3 -c "import json;print([s for s in json.load(open('$T/rt/ledger/k2.json'))['sessions'] if s['role']=='generator'][-1]['dispatch_id'])")
 "$R" session k2 "$GD" --state interrupted >/dev/null 2>&1
@@ -161,6 +167,21 @@ chk "31 stop xác nhận => ledger interrupted" python3 -c "import json;d=json.l
 printf 'PASS\nhead_sha: %s\nAC-01 | PASS | evidence: "dòng không tồn tại trong pack" | x\nAC-02 | PASS | evidence: "raise TypeError("numbers only")" | ok\n' "$GOOD" > "$T/v-ungr.txt"
 "$R" verdict k1 "$T/v-ungr.txt" > "$T/vu.json" 2>&1
 chk "32 evidence không trích được => NEEDS_REVIEW" grep -q '"verdict": "NEEDS_REVIEW"' "$T/vu.json"
+
+# 33. Generator bị từ chối khi chưa đồng bộ AC từ Planner
+"$R" start k3 --repo sandbox="$T/repo" --request "r3" --ac "$T/ac.txt" --apply >/dev/null 2>&1
+nchk "33 generator bị từ chối khi chưa ac-sync" "$R" dispatch k3 generator --worktree "$T/repo" --spec "$T/spec.md" --apply
+
+# 34. ac-sync từ chối khi planner_dispatch không thuộc task
+nchk "34 ac-sync từ chối planner_dispatch lạ" "$R" ac-sync k3 --planner-dispatch ctx_unknown --file "$T/ac.txt"
+
+# 35. confirm: Generator hoàn thành (status completed + commit sạch đúng scope) => ghi completion
+GL=$(python3 -c "import json;print([s for s in json.load(open('$T/rt/ledger/k2.json'))['sessions'] if s['role']=='generator'][-1]['dispatch_id'])")
+chk "35 confirm Generator hoàn thành ghi completion" "$R" confirm k2 sandbox "$GL"
+chk "35b completion được ghi vào ledger" python3 -c "import json;d=json.load(open('$T/rt/ledger/k2.json'));assert d['completions'][-1]['confirmed'] is True"
+
+# 36. confirm từ chối khi sha báo cáo không khớp HEAD thật
+nchk "36 confirm từ chối khi sha không khớp" "$R" confirm k2 sandbox "$GL" --expect-sha deadbeef
 
 echo; echo "room-run tests: $pass PASS, $fail FAIL"
 [ "$fail" -eq 0 ]
