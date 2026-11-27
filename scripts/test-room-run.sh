@@ -17,7 +17,8 @@ case "$2" in
   run-create) echo '{"ok":true,"result":{"run":{"id":"run_0123456789ab"}}}' ;;
   worker-start)
     if echo "$*" | grep -q -- "--terminal term_bad"; then echo '{"ok":false,"error":{"message":"Terminal term_bad is not running a recognized agent."}}'; exit 1; fi
-    echo '{"ok":true,"result":{"dispatchId":"ctx_fake'$RANDOM'","taskId":"task_fake","state":"ready","stage":"input_accepted","turnStart":"observed","launch":{"requested":{},"effective":{"agent":"claude","model":"haiku","effort":null}},"worker":{"agentTerminalHandle":"term_fake"}}}' ;;
+    if [ -n "${ORCA_FAKE_NOHANDLE:-}" ]; then echo '{"ok":true,"result":{"dispatchId":"ctx_nh'$RANDOM'","taskId":"task_fake","state":"ready","launch":{"requested":{},"effective":{"agent":"claude","model":"haiku","effort":null}}}}'; else echo '{"ok":true,"result":{"dispatchId":"ctx_fake'$RANDOM'","taskId":"task_fake","state":"ready","stage":"input_accepted","turnStart":"observed","launch":{"requested":{},"effective":{"agent":"claude","model":"haiku","effort":null}},"worker":{"agentTerminalHandle":"term_fake"}}}'; fi ;;
+  worker-show) echo '{"ok":true,"result":{"worker":{"agentTerminalHandle":"term_shown"}}}' ;;
   worker-release) echo '{"ok":true,"result":{"state":"released"}}' ;;
 esac
 FAKE
@@ -108,6 +109,36 @@ chk "18 pack evaluator có trạng thái gate và AC" grep -q "gate (" "$(cat "$
 nchk "19 pack planner không nhúng nội dung source" grep -q "def add" "$(cat "$T/pp.out")"
 # 20. start từ chối key sai định dạng và tier T0
 nchk "20 key sai định dạng bị từ chối" "$R" start "Bad_Key" --repo sandbox="$T/repo" --request r --ac "$T/ac.txt" --apply
+
+# 21-22. vòng sửa: T1 tối đa 2 vòng; vòng thứ 3 bị từ chối
+"$R" start k2 --repo sandbox="$T/repo" --request "r2" --ac "$T/ac.txt" --apply >/dev/null 2>&1
+"$R" fix k2 --reason "gate G-test FAIL" >/dev/null 2>&1; "$R" fix k2 --reason "evaluator NEEDS_WORK" >/dev/null 2>&1
+chk "21 vòng sửa thứ 2 được ghi" python3 -c "import json;assert json.load(open('$T/rt/ledger/k2.json'))['fix_rounds']==2"
+nchk "22 vòng sửa thứ 3 bị từ chối (T1 max 2)" "$R" fix k2 --reason x
+
+# 23. evaluator không vượt evaluator_runs_max=3 (mỗi lượt settle trước khi lượt sau)
+for i in 1 2 3; do
+  "$R" dispatch k2 evaluator --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
+  D=$(python3 -c "import json;print(json.load(open('$T/rt/ledger/k2.json'))['sessions'][-1]['dispatch_id'])")
+  "$R" session k2 "$D" --state settled >/dev/null 2>&1
+done
+nchk "23 evaluator không vượt evaluator_runs_max=3" "$R" dispatch k2 evaluator --worktree "$T/repo" --spec "$T/spec.md" --apply
+
+# 24-25. gate FAIL khi test đỏ (scope đúng): exit != 0 và ghi ok=false
+cd "$T/repo" && git reset -q --hard "$GOOD" && printf 'def add(a, b):\n    return a - b\n' > calc.py && git commit -qam "broken" && BROKEN=$(git rev-parse HEAD); cd "$SRC"
+nchk "24 gate G-test FAIL khi test đỏ (exit != 0)" "$R" gates k2 sandbox --sha "$BROKEN"
+chk "25 gate FAIL được ghi vào ledger với ok=false" python3 -c "import json;d=json.load(open('$T/rt/ledger/k2.json'));assert d['gates'][-1]['ok'] is False and d['gates'][-1]['sha']=='$BROKEN'"
+
+# 26-27. gián đoạn và phục hồi: phiên interrupted không chiếm slot, dispatch lại được, ledger giữ phiên cũ
+"$R" dispatch k2 generator --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
+GD=$(python3 -c "import json;print([s for s in json.load(open('$T/rt/ledger/k2.json'))['sessions'] if s['role']=='generator'][-1]['dispatch_id'])")
+"$R" session k2 "$GD" --state interrupted >/dev/null 2>&1
+chk "26 phiên interrupted không chiếm slot; dispatch lại được" "$R" dispatch k2 generator --worktree "$T/repo" --spec "$T/spec.md" --apply
+chk "27 ledger giữ phiên interrupted" python3 -c "import json;d=json.load(open('$T/rt/ledger/k2.json'));assert any(s['state']=='interrupted' and s['dispatch_id']=='$GD' for s in d['sessions'])"
+
+# 28. terminal lấy từ worker-show khi worker-start không trả handle
+ORCA_FAKE_NOHANDLE=1 "$R" dispatch k2 generator --worktree "$T/repo" --spec "$T/spec.md" --apply >/dev/null 2>&1
+chk "28 terminal lấy từ worker-show" python3 -c "import json;d=json.load(open('$T/rt/ledger/k2.json'));assert d['sessions'][-1]['terminal']=='term_shown'"
 
 echo; echo "room-run tests: $pass PASS, $fail FAIL"
 [ "$fail" -eq 0 ]
