@@ -13,14 +13,15 @@ Constraints:
 - Không sửa tiêu chí, không sửa test để làm chúng pass.
 - Không thêm dependency, không đổi cấu hình.
 
-Actions:
+Approval Boundaries:
 - Được phép: đọc, sửa trong phạm vi, chạy lệnh kiểm tra bên dưới, commit.
-- Cần dừng và hỏi: xóa file, đổi schema, thêm dependency, ghi ra repo khác.
+- Phải dừng và hỏi trước: xóa file, đổi schema, thêm dependency, ghi ra repo khác.
 
 Done:
 Các lệnh sau đều thoát 0:
 {{DONE_CMDS}}
 git diff --name-only {{BASE}} HEAD chỉ liệt kê file trong phạm vi.
+Điều kiện dừng: nếu lệnh Done vẫn thất bại sau hai lần sửa, dừng và báo log lỗi. Không lặp tiếp.
 
 Output:
 Một dòng: `head_sha: <sha>`, rồi danh sách file đã sửa. Không báo cáo dài, không kèm nội dung file.

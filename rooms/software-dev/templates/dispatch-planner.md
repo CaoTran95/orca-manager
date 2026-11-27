@@ -26,8 +26,10 @@ Spec gồm: thay đổi cần làm, rủi ro, và các kiểm tra cần chạy. 
 - [ ] Nêu rõ tiêu chí nào đã kiểm được từ đường dẫn hoặc kết quả đọc file.
 - [ ] Nếu có điểm không rõ: ghi vào open_questions, không tự quyết.
 
-## Quyền hạn
-Tiến hành đọc và phân tích trong phạm vi. Dừng và hỏi trước khi làm bất kỳ việc gì ngoài phạm vi.
+## Quyền hạn và điều kiện dừng
+- Tiến hành đọc và phân tích trong phạm vi. Mỗi file chỉ đọc một lần.
+- Dừng khi spec đủ mục, hoặc khi gặp điểm cần người quyết định (ghi vào open_questions, không tự chọn).
+- Dừng và hỏi trước khi làm bất kỳ việc gì ngoài phạm vi.
 
 ## Bằng chứng
 Báo kết luận kèm đường dẫn file đã đọc. Không gửi lại nội dung file.

@@ -12,13 +12,14 @@ Constraints:
 - Không sửa test để làm chúng pass. Sửa đúng nguyên nhân trong code.
 - Không mở rộng tính năng ngoài lỗi này.
 
-Actions:
+Approval Boundaries:
 - Được phép: đọc, sửa trong phạm vi, chạy lệnh kiểm tra, commit.
-- Cần dừng và hỏi: mọi thay đổi ngoài phạm vi, xóa file, thêm dependency.
+- Phải dừng và hỏi trước: mọi thay đổi ngoài phạm vi, xóa file, thêm dependency.
 
 Done:
 Các lệnh sau đều thoát 0:
 {{DONE_CMDS}}
+Điều kiện dừng: nếu lệnh Done vẫn thất bại sau hai lần sửa, dừng và báo log lỗi. Không lặp tiếp.
 
 Output:
 Một dòng: `head_sha: <sha>`. Không báo cáo dài.

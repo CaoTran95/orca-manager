@@ -12,11 +12,12 @@ Mỗi AC có một kết quả PASS, FAIL hoặc NEEDS_REVIEW kèm bằng chứn
 - Không chạy lệnh có ghi. Không tin báo cáo của Generator thay cho bằng chứng.
 - Không kiểm AC ngoài pack.
 
-## Đầu ra (bắt buộc, không văn bản nào khác)
+## Đầu ra (MUST: đúng định dạng, không có văn bản nào khác)
 Dòng 1: PASS hoặc NEEDS_WORK hoặc NEEDS_REVIEW, đứng riêng.
 Dòng 2: head_sha: {{HEAD}}
 Dòng 3 trở đi, mỗi AC một dòng:
 AC-01 | PASS|FAIL|NEEDS_REVIEW | evidence: "<trích nguyên văn từ pack hoặc diff>" | lý do ≤ 15 từ
+Định dạng minh họa (không phải kết quả): dòng 1 là một từ, dòng 2 là head_sha, mỗi dòng AC có đủ bốn cột phân tách bằng |.
 
 ## Tiêu chí hoàn thành
 - [ ] Đủ mọi AC trong pack.
